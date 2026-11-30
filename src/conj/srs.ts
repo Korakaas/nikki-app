@@ -55,7 +55,23 @@ export function normalizeConj(raw: Partial<ConjState> | undefined | null): ConjS
   }
 }
 
-/** Fusion de deux appareils : carte la plus récente, palier le plus haut, retraits cumulés. */
+/** Moment de la dernière réponse écrite (les questions « quel groupe ? » ne comptent pas dans `recent`). */
+function lastAnswer(state: ConjState): number {
+  return Object.entries(state.cards).reduce((max, [key, c]) => (cardForm(key) === GROUP_FORM ? max : Math.max(max, c.last)), 0)
+}
+
+/**
+ * Les dernières réponses à garder (S16.6) : celles du palier le plus haut ; au même palier, celles du côté
+ * qui a répondu le plus récemment ; à égalité (même sauvegarde), la liste la plus complète.
+ */
+function mergeRecent(mine: ConjState, theirs: ConjState): boolean[] {
+  if (mine.stage !== theirs.stage) return mine.stage > theirs.stage ? mine.recent : theirs.recent
+  const gap = lastAnswer(mine) - lastAnswer(theirs)
+  if (gap !== 0) return gap > 0 ? mine.recent : theirs.recent
+  return theirs.recent.length > mine.recent.length ? theirs.recent : mine.recent
+}
+
+/** Fusion de deux appareils : carte la plus récente, palier le plus haut et ses réponses, retraits cumulés. */
 export function mergeConj(mine: ConjState, theirs: ConjState): ConjState {
   const cards = { ...mine.cards }
   for (const [key, c] of Object.entries(theirs.cards)) {
@@ -64,7 +80,7 @@ export function mergeConj(mine: ConjState, theirs: ConjState): ConjState {
   return {
     cards,
     stage: Math.max(mine.stage, theirs.stage),
-    recent: mine.recent,
+    recent: mergeRecent(mine, theirs),
     hidden: [...new Set([...mine.hidden, ...theirs.hidden])],
   }
 }
