@@ -1,5 +1,11 @@
 # Journal des changements
 
+## Lot 9 : restauration complète et règle de sécurité (2026-11-30)
+
+- S16.6 « Restauration : retrouver les dernières réponses de conjugaison » : une sauvegarde restaurée sur une appli vide reprend aussi les dernières réponses écrites, qui servent à débloquer le palier suivant (elles étaient perdues). Sur une appli déjà utilisée : on garde celles du palier le plus haut, ou, au même palier, du côté qui a répondu le plus récemment. Coût API : 0 €.
+- S16.5 « Sécurité : règle CSP » : la page publiée n'exécute que ses propres scripts et ne contacte qu'elle-même et `api.anthropic.com`. Aucun écran ne change. L'étude sur une adresse séparée est dans Notion ; rien n'est déplacé. Coût API : 0 €.
+- Données : le format des sauvegardes ne change pas (version 2) ; la clé API n'y est toujours pas.
+
 ## Lot 8 : niveaux estimés, fautes mieux triées, relances furigana (2026-11-30)
 
 - S2.6 « Niveaux estimés sur chaque correction » : sous l'encouragement, « Niveau de ce texte » avec Grammaire, Vocabulaire et Naturel (≈ N5 à N1), pour le texte tel qu'il a été écrit, et la mention « Un repère, pas un score officiel ». Texte trop court : « Pas assez de texte pour estimer un niveau cette fois. » Aucune comparaison, aucune flèche, aucun rouge. Les anciennes corrections s'affichent sans niveau. Réglages → Écriture → « Niveaux estimés » (affichés par défaut) les masque sans rien effacer. « Copier pour Claude » demande aussi ce repère. Coût API : aucun appel en plus.

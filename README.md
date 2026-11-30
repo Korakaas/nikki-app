@@ -282,7 +282,7 @@ Entraînement à la conjugaison, sans appel à l'API : tout se calcule sur le t�
 - **Révision espacée** : boîtes de 0 à 5 (révision aujourd'hui, 1, 3, 7, 14, 30 jours) ; une erreur renvoie à la boîte 0. Une série = 10 cartes (dues d'abord, puis nouvelles, avec plus de verbes aux finales trompeuses).
 - **Conjugaison éclair** : après une correction, 3 cartes (dues d'abord) sous la révision éclair.
 - **Stats** : cartes vues / acquises / à revoir, verbes qui résistent, verbes retirés.
-- Données : ligne `conj` de la base (cartes, palier, verbes retirés), incluse dans la sauvegarde et fusionnée à l'import (carte la plus récente gagnante).
+- Données : ligne `conj` de la base (cartes, palier, verbes retirés), incluse dans la sauvegarde et fusionnée à l'import : carte la plus récente gagnante, palier le plus haut ; les dernières réponses (qui débloquent le palier suivant) viennent du palier le plus haut, ou, au même palier, du côté qui a répondu le plus récemment (S16.6, `mergeConj` dans `src/conj/srs.ts`).
 - Non géré pour l'instant : la forme en ら抜き, les adjectifs, les phrases à trous.
 
 ### Transitif / intransitif (自動詞・他動詞)
@@ -306,6 +306,18 @@ Réglages → Cartes Anki → Importer un export. L'appli lit les exports « Not
 décoché. Avec un deck de grammaire importé, la moitié des points proposés (en niveau N3) en
 viennent, le reste vient de la liste intégrée (N3 et N4). Deux mots sur trois viennent de tes
 decks. Réimporter un fichier remplace les notes des decks qu'il contient.
+
+## Sécurité (S16.5)
+
+La version construite porte une règle de sécurité du navigateur (balise `Content-Security-Policy` ajoutée par `vite.config.ts`, absente en développement) :
+
+- la page n'exécute que les fichiers de scripts servis par sa propre adresse, et le petit script de thème d'`index.html` (autorisé par son empreinte, calculée à chaque construction) ;
+- elle ne se connecte qu'à sa propre adresse et à `api.anthropic.com` ;
+- images : l'appli, les photos du journal (`data:`, `blob:`) ; polices : l'appli et les morceaux intégrés (`data:`).
+
+Ajouter un autre site (police, image, service) demande de modifier cette règle, sinon le navigateur le refuse sans message à l'écran.
+
+Limites : « sa propre adresse » veut dire tout `korakaas.github.io`, partagé avec les autres sites du même compte, qui peuvent aussi lire le stockage de 日記. La règle n'empêche pas une redirection de la page, ni son affichage dans le cadre d'un autre site (GitHub Pages ne permet pas d'envoyer les en-têtes nécessaires).
 
 ## Lancer en local
 
