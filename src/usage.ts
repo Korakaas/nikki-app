@@ -31,6 +31,8 @@ export interface FunctionCost {
   label: string
   calls: number
   cost: number
+  /** Relances pour les furigana parmi ces appels (S3.6) ; absent s'il n'y en a pas. */
+  furigana?: { count: number; cost: number }
 }
 
 /**
@@ -44,13 +46,17 @@ export function costByFunction(log: UsageLog, month: string): FunctionCost[] {
   const rows: FunctionCost[] = FUNCTIONS.map((f) => {
     let calls = 0
     let cost = 0
+    let retries = 0
+    let retryCost = 0
     for (const k of f.kinds) {
       const c = slot[k]
       if (!c) continue
       calls += c.calls
       cost += costOfCounter(c)
+      retries += c.furigana ?? 0
+      retryCost += c.furiganaCost ?? 0
     }
-    return { id: f.id, label: f.label, calls, cost }
+    return { id: f.id, label: f.label, calls, cost, ...(retries > 0 ? { furigana: { count: retries, cost: retryCost } } : {}) }
   })
   let calls = 0
   let cost = 0
@@ -162,7 +168,8 @@ export function correctionCosts(log: UsageLog): CorrectionCosts {
     for (const month of Object.values(log)) {
       const c = month[kind]
       if (!c) continue
-      calls += c.calls
+      // Une relance pour les furigana coûte, mais ce n'est pas une correction de plus.
+      calls += Math.max(0, c.calls - (c.furigana ?? 0))
       cost += c.cost ?? costOf(c.input, c.output)
     }
     return { calls, cost }

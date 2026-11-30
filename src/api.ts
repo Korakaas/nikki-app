@@ -356,6 +356,7 @@ async function callApi(
   prompt?: DailyPrompt | null,
   extraHint?: string,
   format?: FormatId | null,
+  furiganaRetry = false,
 ): Promise<ApiResponse> {
   const short = settings.correctionMode === 'short'
   return postApi(settings, {
@@ -373,7 +374,7 @@ async function callApi(
     // au modèle et on relance une fois s'il répond par du texte.
     tool_choice: { type: 'auto' },
     messages: [{ role: 'user', content: userMessage(text, prompt, format) }],
-  }, short ? 'correction-courte' : undefined)
+  }, short ? 'correction-courte' : undefined, furiganaRetry)
 }
 
 /** Appel brut à l'API Claude depuis le téléphone ; les échecs deviennent des messages lisibles. */
@@ -381,6 +382,7 @@ export async function postApi(
   settings: Settings,
   body: Record<string, unknown>,
   usageKind?: string,
+  furiganaRetry = false,
 ): Promise<ApiResponse> {
   if (!settings.apiKey) {
     throw new CorrectionFailure(
@@ -461,6 +463,8 @@ export async function postApi(
     data.usage?.input_tokens ?? 0,
     data.usage?.output_tokens ?? 0,
     typeof body.model === 'string' ? body.model : '',
+    new Date(),
+    furiganaRetry,
   ).catch(() => undefined)
   return data
 }
@@ -523,6 +527,7 @@ export async function requestCorrection(
           .slice(0, 10)
           .join('、')}. Renvoie la correction complète en balisant TOUS les kanji de tous les champs.`,
         format,
+        true,
       ),
     )
     if (again) {

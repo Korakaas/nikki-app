@@ -3625,6 +3625,7 @@ button.fix-ask {
 .budget-name { font-size: 1rem; }
 .budget-cost { text-align: right; font-variant-numeric: tabular-nums; }
 .budget-calls { color: var(--pencil); font-size: 0.85rem; }
+.budget-extra { grid-column: 1 / -1; color: var(--pencil); font-size: 0.85rem; }
 .budget-share { grid-column: 1 / -1; height: 6px; border-radius: 3px; background: var(--rule-soft); overflow: hidden; }
 .budget-share > i { display: block; height: 100%; background: var(--w-ink); opacity: .75; }
 

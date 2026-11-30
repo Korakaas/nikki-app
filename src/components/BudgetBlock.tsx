@@ -44,6 +44,13 @@ export default function BudgetBlock({ settings, usage, onChange }: Props) {
             <span className="budget-name fr">{r.label}</span>
             <span className="budget-cost fr">{r.calls > 0 ? `≈ ${formatCost(r.cost)}` : '0 $'}</span>
             <span className="budget-calls fr">{r.calls === 1 ? '1 appel' : `${r.calls} appels`}</span>
+            {r.furigana && (
+              <span className="budget-extra fr">
+                dont {r.furigana.count === 1 ? '1 relance' : `${r.furigana.count} relances`} pour les furigana,{' '}
+                {r.furigana.cost < 0.01 ? '' : '≈ '}
+                {formatCost(r.furigana.cost)}
+              </span>
+            )}
             <span className="budget-share" aria-hidden="true">
               <i style={{ width: `${Math.round((r.cost / biggest) * 100)}%` }} />
             </span>

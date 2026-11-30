@@ -229,6 +229,9 @@ export interface UsageCounter {
   output: number
   /** Dollars, d'après le tarif du modèle au moment de l'appel (absent des anciens compteurs). */
   cost?: number
+  /** Parmi les appels : les relances pour les furigana oubliés (S3.6), et leur coût. Absents des anciens compteurs. */
+  furigana?: number
+  furiganaCost?: number
 }
 export type UsageLog = Record<string, Record<string, UsageCounter>>
 
@@ -241,13 +244,24 @@ export async function loadUsage(): Promise<UsageLog> {
   return row?.months ?? {}
 }
 
+/** Les ajouts au compteur passent un par un : deux appels rapprochés ne s'écrasent pas. */
+let usageQueue: Promise<unknown> = Promise.resolve()
+
 /** Ajoute un appel au compteur (mois courant). Ne doit jamais faire échouer l'appel. */
-export async function addUsage(
+export function addUsage(...args: Parameters<typeof writeUsage>): Promise<void> {
+  const next = usageQueue.then(() => writeUsage(...args))
+  usageQueue = next.catch(() => undefined)
+  return next
+}
+
+async function writeUsage(
   kind: string,
   input: number,
   output: number,
   model = '',
   at = new Date(),
+  /** L'appel est une relance pour des kanji restés sans furigana. */
+  furiganaRetry = false,
 ): Promise<void> {
   const months = await loadUsage()
   const month = `${at.getFullYear()}-${String(at.getMonth() + 1).padStart(2, '0')}`
@@ -257,6 +271,10 @@ export async function addUsage(
   c.input += input
   c.output += output
   c.cost = (c.cost ?? 0) + costOf(input, output, model)
+  if (furiganaRetry) {
+    c.furigana = (c.furigana ?? 0) + 1
+    c.furiganaCost = (c.furiganaCost ?? 0) + costOf(input, output, model)
+  }
   await run(SETTINGS, 'readwrite', (s) => s.put({ key: USAGE_KEY, months }))
 }
 
