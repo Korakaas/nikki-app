@@ -1,7 +1,7 @@
 import { plainText, shouldShowReading } from './furigana'
 import { formatById, type FormatId } from './formats'
 import { addUsage } from './db'
-import { dropOverlaps, isTrivialFix } from './trivial'
+import { dropOverlaps, isKeyboardConversion, isTrivialFix } from './trivial'
 import {
   ERROR_KINDS,
   JLPT_LEVELS,
@@ -200,12 +200,13 @@ ${levelLine(difficulty)} Les champs « natural », « corrected », « point »,
 Principes de correction :
 - Garde le sens, la voix et le registre de l'apprenant(e). Ne réécris pas ce qui est correct.
 - Ne signale que de vraies fautes ou des tournures nettement moins naturelles (kind = "naturel", sans exagérer). Une phrase correcte et naturelle n'est PAS une erreur, même si une autre formulation est possible : の/は de thème ou de contraste, ordre des mots libre, お腹/腹, tournures courantes. Avant de signaler une particule, vérifie qu'elle est vraiment fausse ; en cas de doute, ne la signale pas.
-- NE CORRIGE JAMAIS : la ponctuation (。、「」, points, virgules, tirets, ！？), les espaces, la largeur des caractères (全角/半角), ni les fautes de frappe évidentes (lettre latine tapée par erreur, caractère en double, kana ou lettre manquante ou échangée par un simple geste de clavier, mot que l'apprenant(e) connaît visiblement). Elle n'a pas à les voir : ne les mets pas dans « errors » et ne les mentionne pas dans « praise ». Signale une faute d'écriture seulement si elle montre une vraie lacune (mauvais kana ou kanji choisi, mot confondu, mauvaise lecture). Une lettre en trop ou en moins dans un mot simple (« 寒くいても »), un mot mal converti par le clavier (« 天気飯田 » pour « 天気がいいだ ») sont des fautes de frappe : ne les signale pas. Dans le doute entre faute de frappe et lacune, ne la signale pas.
+- NE CORRIGE JAMAIS : la ponctuation (。、「」, points, virgules, tirets, ！？), les espaces, la largeur des caractères (全角/半角), ni les fautes de frappe évidentes (lettre latine tapée par erreur, caractère en double, kana ou lettre manquante ou échangée par un simple geste de clavier, mot que l'apprenant(e) connaît visiblement). Elle n'a pas à les voir : ne les mets pas dans « errors » et ne les mentionne pas dans « praise ». Signale une faute d'écriture seulement si elle montre une vraie lacune (mauvais kana ou kanji choisi, mot confondu, mauvaise lecture). Une lettre en trop ou en moins dans un mot simple (« 寒くいても »), un mot mal converti par le clavier (« 天気飯田 » pour « 天気がいいだ ») sont des fautes de frappe : ne les signale pas. De même un kanji sorti à la place d'un kana de même son (« 涼しく手 » pour « 涼しくて ») est une conversion du clavier. Dans le doute entre faute de frappe et lacune, ne la signale pas. UNE exception : un passé ou une forme en て mal formés (っ ou ん oublié ou en trop, « 眠た » pour « 眠った ») sont des fautes de conjugaison, pas des fautes de frappe : signale-les toujours.
 - Choix du kind : « particule » seulement si une particule change ; ordre des mots, mot trop familier ou peu courant → « naturel » ou « vocabulaire » ; faute de forme verbale ou d'adjectif → « conjugaison » ; « grammaire » pour une structure fausse.
 - Deux éléments de « errors » ne doivent jamais se recouvrir : « original » reste un passage court, jamais la phrase entière recopiée.
-- Regroupe les fautes qui se répètent en un seul élément. Maximum 6 éléments, les plus utiles d'abord.
+- Liste toutes les vraies fautes, les plus utiles d'abord (10 éléments au plus) ; regroupe celles qui se répètent en un seul élément.
 - « original » recopie le passage fautif tel quel (court, quelques mots). « corrected » donne le passage corrigé et DOIT être différent de « original ». Un simple conseil de contenu (« ajoute un détail ») n'est pas une erreur : ne le mets pas dans « errors ».
 - La version « natural » ne change QUE les passages listés dans « errors » : tout changement fait dans « natural » doit apparaître dans « errors ». Sinon recopie le texte tel quel. Seules exceptions : corrige-y sans les signaler les fautes de frappe évidentes, et garde la ponctuation de l'apprenant(e) telle quelle. Elle reste au niveau ${levelName(difficulty)} autant que possible.
+- Avant de répondre, compare « natural » au texte de l'apprenant(e), passage par passage : chaque différence qui répare une vraie faute doit avoir son élément dans « errors », avec son explication. Une différence absente de « errors » ne peut être que de la ponctuation ou une faute de frappe évidente.
 - « praise » vient en premier et dit ce qui est réussi : cite une phrase ou une tournure réelle de l'entrée (recopiée en japonais, kanji balisés), et dis ce qu'elle a de bien. Pas d'encouragement générique, pas de comparaison à un objectif, pas de sévérité. Ne félicite que ce qui est vrai. Il ne contient aucun conseil et ne parle pas des fautes.
 - Pour chaque faute : « explanation » dit pourquoi c'est faux ; « context » dit dans quel contexte ce mot ou cette forme est impossible ; « other_use » dit dans quel autre cas on pourrait l'employer. OMETS « context » et « other_use » quand ils n'apportent rien de précis : ne remplis jamais par des généralités.
 - Si le texte est déjà correct, laisse « errors » vide et dis-le dans « praise ».
@@ -262,7 +263,8 @@ function normalize(input: unknown, text: string, model: string): Correction {
     .filter((e) => plainText(e.corrected) !== e.original)
     // Ni ponctuation, ni lettre tapée par erreur : voir trivial.ts.
     .filter((e) => !isTrivialFix(e))
-  const errors = dropOverlaps(allErrors).slice(0, 8)
+    .filter((e) => !isKeyboardConversion(e))
+  const errors = dropOverlaps(allErrors).slice(0, 10)
   const grammarGood: GrammarGood[] = arr(raw.grammar_good)
     .map(obj)
     .map((g) => ({ point: str(g.point), note: str(g.note) }))

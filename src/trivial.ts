@@ -27,6 +27,28 @@ export function isTrivialFix(item: Pick<CorrectionItem, 'original' | 'corrected'
   return before.replace(/[A-Za-z0-9]/g, '') === after && /[A-Za-z]/.test(item.original)
 }
 
+/** Kanji d'un seul son que le clavier japonais sort à la place du kana. */
+const KANA_FOR_KANJI: Record<string, string> = {
+  手: 'て', 出: 'で', 田: 'た', 他: 'た', 気: 'き', 木: 'き', 二: 'に', 荷: 'に',
+  戸: 'と', 名: 'な', 野: 'の', 歯: 'は', 葉: 'は', 目: 'め', 蚊: 'か',
+}
+
+/**
+ * Erreur de conversion du clavier (S3.7) : la seule différence est un kanji sorti à la place de son kana,
+ * collé à du hiragana (« 涼しく手 » → « 涼しくて »). Appliqué seulement aux nouvelles corrections :
+ * les corrections déjà enregistrées ne changent pas.
+ */
+export function isKeyboardConversion(item: Pick<CorrectionItem, 'original' | 'corrected'>): boolean {
+  const before = [...norm(item.original)]
+  const after = [...norm(plainText(item.corrected))]
+  if (before.length !== after.length) return false
+  const diffs = before.flatMap((ch, i) => (ch === after[i] ? [] : [i]))
+  if (diffs.length !== 1) return false
+  const i = diffs[0]
+  if (KANA_FOR_KANJI[before[i]] !== after[i]) return false
+  return before.length === 1 || (i > 0 && /\p{Script=Hiragana}/u.test(before[i - 1]))
+}
+
 /**
  * Deux éléments qui se recouvrent : si le passage fautif d'un élément en contient un autre
  * (et fait plus du double), on garde le plus précis et on écarte la phrase recopiée en entier.
