@@ -4,8 +4,9 @@ import Block from './Block'
 import Chevron from './Chevron'
 import CorrectionThread from './CorrectionThread'
 import FaultPractice from './FaultPractice'
+import LevelEstimate from './LevelEstimate'
 import { faultLink } from '../faultPractice'
-import { fixOrderOf, type Correction, type CorrectionItem, type FixOrder, type FuriganaFrom, type Settings } from '../types'
+import { fixOrderOf, showLevelsOf, type Correction, type CorrectionItem, type FixOrder, type FuriganaFrom, type Settings } from '../types'
 
 interface Props {
   correction: Correction
@@ -270,6 +271,8 @@ export default function CorrectionView({ correction, furigana, stale, startOpen,
     >
       <div className="tensaku-body" lang="ja">
       {praiseEl}
+
+      {showLevelsOf(settings) && correction.levels !== undefined && <LevelEstimate levels={correction.levels} />}
 
       {stale && (
         <p className="stale" lang="fr">

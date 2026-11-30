@@ -54,6 +54,13 @@ export interface Settings {
   threadLimit: number
   /** Ordre des parties de la correction (S1.2) ; absent = erreurs d'abord. */
   fixOrder?: FixOrder
+  /** Niveaux estimés sous l'encouragement (S2.6) ; absent = affichés. */
+  showLevels?: boolean
+}
+
+/** Les niveaux sont affichés sauf si Kora les a masqués (une ancienne sauvegarde les affiche). */
+export function showLevelsOf(settings: { showLevels?: boolean } | undefined): boolean {
+  return settings?.showLevels !== false
 }
 
 export type FixOrder = 'errors' | 'natural' | 'grammar'
@@ -158,6 +165,15 @@ export interface GrammarReview {
   example: string
 }
 
+export const JLPT_LEVELS: JlptLevel[] = ['N5', 'N4', 'N3', 'N2', 'N1']
+
+/** Niveau estimé d'un texte tel qu'il a été écrit (S2.6) : un repère, pas un score. */
+export interface TextLevels {
+  grammar: JlptLevel
+  vocabulary: JlptLevel
+  natural: JlptLevel
+}
+
 export interface Correction {
   /** Texte corrigé : sert à repérer une correction devenue périmée. */
   sourceText: string
@@ -171,6 +187,8 @@ export interface Correction {
   grammarReview: GrammarReview[]
   /** Une phrase de plus à ajouter à l'entrée (facultatif, absent des anciennes corrections). */
   bonus?: BonusSentence
+  /** Absent : pas d'estimation (ancienne correction). null : texte trop court pour juger. */
+  levels?: TextLevels | null
   model: string
   createdAt: number
   /** Questions posées sur cette correction et réponses (S10) : rangées avec elle, dans la sauvegarde. */

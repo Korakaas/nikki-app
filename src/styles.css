@@ -3021,6 +3021,44 @@ button.fix-ask {
   color: var(--ink);
   font-weight: 700;
 }
+/* Niveaux estimés (S2.6) : trois cases égales sous l'encouragement, à l'encre, jamais en rouge. */
+.level-row {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  margin: 6px 0 0;
+}
+.level {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 8px 4px;
+  border: 1.5px solid var(--rule);
+  border-radius: 6px 14px 8px 12px / 12px 6px 14px 8px;
+  line-height: 1.3;
+}
+.level dt {
+  color: var(--pencil);
+  font-size: 1rem;
+}
+.level dd {
+  margin: 0;
+  color: var(--ink);
+  font-size: 1.35rem;
+  font-weight: 700;
+}
+.tensaku-body .level-note,
+.tensaku-body .level-short {
+  margin: 4px 0 0;
+  color: var(--pencil);
+  font-size: 1rem;
+  line-height: 1.5;
+}
+.tensaku-body .level-short {
+  font-size: 1.1rem;
+}
+
 .tensaku-body .natural {
   color: var(--ink);
 }

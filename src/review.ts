@@ -264,6 +264,7 @@ export function periodForClaude(
   const rules = SYSTEM.replace(/^Tu es le professeur[^\n]*\n\n/, '').replace(/\n\nRéponds uniquement[^\n]*$/, '')
   return [
     `Voici mes entrées de journal en japonais du ${from} au ${to}, avec leurs corrections. Fais-moi le bilan : résumé, erreurs qui reviennent (avec une phrase fautive et sa version corrigée), ce qui progresse, et UN point de grammaire à viser ensuite (avec phrase d'exemple et traduction).`,
+    "Termine par un repère de niveau pour ce que j'ai écrit sur la période, tel que je l'ai écrit : Grammaire, Vocabulaire et Naturel, chacun de N5 à N1 (« ≈ N4 »). Précise que c'est un repère, pas un score officiel, sans comparer avec une autre période. Si le texte est trop court pour juger, écris seulement « Pas assez de texte pour estimer un niveau cette fois. »",
     '',
     rules,
     '',

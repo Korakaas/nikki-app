@@ -9,7 +9,7 @@ import Chevron from '../components/Chevron'
 import SettingRow from '../components/SettingRow'
 import { VERSION_LABEL } from '../version'
 import { CORRECTIONS_PER_MONTH, correctionCosts } from '../usage'
-import { DIFFICULTIES, difficultyOf, FIX_ORDER_LABEL, fixOrderOf, paletteOf, THREAD_LIMIT_MAX, THREAD_LIMIT_MIN, threadLimitOf, type AnkiLibrary, type Difficulty, type FixOrder, type FuriganaFrom, type Palette, type Settings, type Theme } from '../types'
+import { DIFFICULTIES, difficultyOf, FIX_ORDER_LABEL, fixOrderOf, showLevelsOf, paletteOf, THREAD_LIMIT_MAX, THREAD_LIMIT_MIN, threadLimitOf, type AnkiLibrary, type Difficulty, type FixOrder, type FuriganaFrom, type Palette, type Settings, type Theme } from '../types'
 
 interface Props {
   settings: Settings
@@ -252,6 +252,24 @@ export default function SettingsPage({ settings, onChange }: Props) {
               ))}
             </div>
             <p className="hint">Ce que tu as réussi reste toujours tout en haut. L'ordre change dès la prochaine correction que tu ouvres.</p>
+          </SettingRow>
+          <SettingRow id="levels" label="Niveaux estimés" value={showLevelsOf(settings) ? 'Affichés' : 'Masqués'} open={isOpen('levels')} onToggle={() => toggleRow('levels')}>
+            <div role="radiogroup" aria-label="Niveaux estimés" className="order-choice">
+              {[true, false].map((shown) => (
+                <button
+                  key={String(shown)}
+                  type="button"
+                  role="radio"
+                  aria-checked={showLevelsOf(settings) === shown}
+                  className={showLevelsOf(settings) === shown ? 'order-option on' : 'order-option'}
+                  onClick={() => patch({ showLevels: shown })}
+                >
+                  <i aria-hidden="true" />
+                  <span className="fr">{shown ? 'Affichés' : 'Masqués'}</span>
+                </button>
+              ))}
+            </div>
+            <p className="hint">Sous l'encouragement : un niveau estimé pour la grammaire, le vocabulaire et le naturel du texte. Les masquer n'efface rien.</p>
           </SettingRow>
           <SettingRow id="theme" label="Apparence" value={themeShort[settings.theme]} open={isOpen('theme')} onToggle={() => toggleRow('theme')}>
             <select

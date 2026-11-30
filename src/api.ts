@@ -4,6 +4,8 @@ import { addUsage } from './db'
 import { dropOverlaps, isTrivialFix } from './trivial'
 import {
   ERROR_KINDS,
+  JLPT_LEVELS,
+  type TextLevels,
   type Correction,
   type CorrectionItem,
   type ErrorKind,
@@ -121,8 +123,24 @@ const TOOL = {
           required: ['point', 'note', 'example'],
         },
       },
+      levels: {
+        type: 'object',
+        description:
+          "Niveaux estimés du texte TEL QUE l'apprenant(e) l'a écrit, pas de la version corrigée.",
+        properties: {
+          enough_text: {
+            type: 'boolean',
+            description:
+              'false si le texte est trop court pour juger un niveau ; dans ce cas, ne donne aucun niveau.',
+          },
+          grammar: { type: 'string', enum: JLPT_LEVELS },
+          vocabulary: { type: 'string', enum: JLPT_LEVELS },
+          natural: { type: 'string', enum: JLPT_LEVELS },
+        },
+        required: ['enough_text'],
+      },
     },
-    required: ['praise', 'natural', 'errors', 'grammar_good', 'grammar_review'],
+    required: ['praise', 'natural', 'errors', 'grammar_good', 'grammar_review', 'levels'],
   },
 }
 
@@ -152,14 +170,14 @@ function shortTool() {
           },
         },
       },
-      required: ['praise', 'natural', 'errors', 'grammar_good'],
+      required: ['praise', 'natural', 'errors', 'grammar_good', 'levels'],
     },
   }
 }
 
 const SHORT_MODE = `
 
-MODE COURT (choisi par l'apprenant(e) pour lire moins et dépenser moins) : l'outil n'a pas les champs « context », « other_use », « grammar_review » : n'en produis aucun. Chaque « explanation » tient en UNE phrase courte. Garde « praise » (l'encouragement reste), « natural », les fautes (« original » et « corrected ») et « grammar_good ». Les règles d'honnêteté, de furigana et de fautes à ne pas signaler restent les mêmes.`
+MODE COURT (choisi par l'apprenant(e) pour lire moins et dépenser moins) : l'outil n'a pas les champs « context », « other_use », « grammar_review » : n'en produis aucun. Chaque « explanation » tient en UNE phrase courte. Garde « praise » (l'encouragement reste), « natural », les fautes (« original » et « corrected »), « grammar_good » et « levels ». Les règles d'honnêteté, de furigana et de fautes à ne pas signaler restent les mêmes.`
 
 export function levelLine(difficulty: Difficulty): string {
   if (difficulty === 'n2')
@@ -198,6 +216,8 @@ Furigana : dans TOUS les textes japonais que tu écris (natural, corrected, poin
 
 Point de grammaire visé : quand le message indique un « point de grammaire visé », l'apprenant(e) essayait de l'employer. Commente-le dans grammar_good (bien employé) ou grammar_review (à revoir, avec un exemple). S'il est absent du texte, ajoute-le à grammar_review avec une note disant simplement qu'il n'apparaît pas encore, et ne le compte pas comme une faute. Ne signale jamais l'absence des mots de vocabulaire proposés ; s'ils sont bien utilisés, tu peux le dire dans praise.
 
+Niveaux estimés (« levels ») : juge séparément la grammaire (grammar), le vocabulaire (vocabulary) et le naturel (natural) du texte TEL QUE l'apprenant(e) l'a écrit, pas de ta version corrigée, chacun de N5 à N1, d'après ce que le texte montre vraiment. C'est un repère : ne surestime pas pour encourager. Si le texte est trop court pour juger (une seule phrase très courte, quelques mots), mets « enough_text » à false sans aucun niveau. Ne parle pas des niveaux dans les autres champs.
+
 Réponds uniquement en appelant l'outil ${TOOL_NAME}.`
 }
 
@@ -211,6 +231,16 @@ export function arr(v: unknown): unknown[] {
 
 export function obj(v: unknown): Record<string, unknown> {
   return v && typeof v === 'object' ? (v as Record<string, unknown>) : {}
+}
+
+/** null : texte trop court ; undefined : estimation absente ou incohérente (rien à afficher). */
+function readLevels(v: unknown): TextLevels | null | undefined {
+  const raw = obj(v)
+  if (raw.enough_text === false) return null
+  const [grammar, vocabulary, natural] = [raw.grammar, raw.vocabulary, raw.natural].map(
+    (x) => JLPT_LEVELS.find((l) => l === str(x)),
+  )
+  return grammar && vocabulary && natural ? { grammar, vocabulary, natural } : undefined
 }
 
 function normalize(input: unknown, text: string, model: string): Correction {
@@ -253,6 +283,7 @@ function normalize(input: unknown, text: string, model: string): Correction {
     : undefined
   const natural = str(raw.natural)
   if (!natural) throw new CorrectionFailure('format', 'La réponse est incomplète.')
+  const levels = readLevels(raw.levels)
   return {
     sourceText: text,
     summary: str(raw.summary),
@@ -262,6 +293,7 @@ function normalize(input: unknown, text: string, model: string): Correction {
     grammarGood,
     grammarReview,
     ...(bonus ? { bonus } : {}),
+    ...(levels !== undefined ? { levels } : {}),
     model,
     createdAt: Date.now(),
   }
