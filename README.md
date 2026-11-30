@@ -27,7 +27,7 @@ Barre du bas : Écrire, Historique, Stats, Exercices, Réglages.
 - **Exercices** : tout en haut, l'encart « J'ai 2 minutes · 5 questions » (voir ci-dessous), puis des blocs avec une pastille colorée :
   particules, conjugaison, transitif ou intransitif, et « Revoir mes erreurs » en dernier (verrouillé sous 3 erreurs corrigées).
 - **Réglages** en quatre blocs de lignes compactes « libellé … valeur › » (un tap déplie le réglage dessous, un seul à la fois) :
-  Écriture (difficulté, furigana, apparence, couleurs), Cartes Anki (paquets activés, réimporter), Claude (clé API, modèles, mode de
+  Écriture (difficulté, furigana, ordre de la correction, niveaux estimés, apparence, couleurs), Cartes Anki (paquets activés, réimporter), Claude (clé API, modèles, mode de
   correction, échanges par correction, consommation ; plié par défaut, ouvert tant qu'il n'y a pas de clé, jauge du mois toujours visible)
   et Sauvegarde (exporter, importer, dernière sauvegarde). Tout en bas, le **numéro de version** de l'appli
   (« Version 34 · 24/11/2026 17:30 · abc1234 » : nombre de commits, date de construction à l'heure de Paris, code court du commit),
@@ -74,6 +74,18 @@ furigana selon le réglage.
 ### Ordre de la correction (S1.2)
 
 Réglages → Écriture → « Ordre de la correction » : Erreurs d'abord (comme avant, par défaut), Version plus naturelle d'abord, ou Grammaire d'abord. Ce que tu as réussi (l'encouragement) reste toujours tout en haut. Le réglage joue sur toutes les corrections affichées (Écrire et Historique), dès la prochaine ouverture. Champ facultatif `fixOrder` dans les réglages ; absent = erreurs d'abord (`src/types.ts`, `src/components/CorrectionView.tsx`).
+
+### Niveaux estimés (S2.6)
+
+Sous l'encouragement, « Niveau de ce texte » donne un repère N5 à N1 pour la grammaire, le vocabulaire et le naturel du texte tel qu'il a été écrit, demandé dans le même appel que la correction. Un texte trop court n'a pas de niveau. Réglages → Écriture → « Niveaux estimés » les masque (ils restent demandés et gardés). Champ facultatif `correction.levels` : absent = ancienne correction (rien d'affiché), `null` = texte trop court. Code : `src/components/LevelEstimate.tsx`, `src/api.ts`.
+
+### Ce qui n'est pas compté comme faute
+
+Ponctuation, espaces, largeur des caractères et fautes de frappe évidentes, dont un kanji sorti du clavier à la place d'un kana (涼しく手). Un passé ou une forme en て mal formés (眠た → 眠った) sont des fautes. Le téléphone filtre en plus les cas certains (`src/trivial.ts`).
+
+### Relances pour les furigana (S3.6)
+
+Si des kanji à lire arrivent sans furigana, la correction est redemandée une fois. Ces appels sont comptés à part chaque mois et affichés dans Réglages → Budget du mois.
 
 ## Idées du jour
 
