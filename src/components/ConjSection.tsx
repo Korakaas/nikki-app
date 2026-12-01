@@ -59,11 +59,9 @@ function NextForms({ progress }: { progress: UnlockProgress }) {
         Au plus tôt dans {needed} bonne{s(needed)} réponse{s(needed)} (environ {series} série{s(series)}).
       </p>
       <p className="fr empty">
-        {answered === 0
-          ? `Il faut ${UNLOCK_RIGHT} réponses justes sur ${UNLOCK_WINDOW}.`
-          : `${right} juste${s(right)} sur ${
-              answered === 1 ? 'ta dernière réponse' : `tes ${answered} dernières réponses`
-            }. Il en faut ${UNLOCK_RIGHT} sur ${UNLOCK_WINDOW}.`}
+        {answered > 0 &&
+          `${right} juste${s(right)} sur ${answered === 1 ? 'ta dernière réponse' : `tes ${answered} dernières réponses`}. `}
+        Il faut {UNLOCK_WINDOW} réponses, dont {UNLOCK_RIGHT} justes.
       </p>
     </>
   )
