@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { journalFaults } from '../conj/faults'
 import { buildSession, type SessionItem } from '../conj/srs'
 import { deckVerbs } from '../conj/verbs'
 import { listEntries, loadAnki, loadConj, loadQuizHistory, saveQuizHistory, todayId } from '../db'
@@ -240,7 +241,9 @@ export function ConjDaily({ correctionKey }: { correctionKey: number }) {
       if (verbs.length === 0) return
       const state = await loadConj().catch(() => null)
       if (!state || cancelled) return
-      const built = buildSession(state, verbs, todayId(), 'form', 3)
+      const entries = await listEntries().catch(() => [])
+      if (cancelled) return
+      const built = buildSession(state, verbs, todayId(), 'form', 3, Math.random, journalFaults(entries, verbs))
       if (!cancelled) setItems(built.length > 0 ? built : null)
     })()
     return () => {

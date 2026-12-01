@@ -10,7 +10,8 @@ import { buildTeiruSlots, SITUATION_FR, type Situation } from '../teiru'
 import { buildTransitivityDrill, transitivityLinks } from '../transitivity'
 import type { AnkiLibrary, Entry, FuriganaFrom } from '../types'
 import { Jp } from '../furigana'
-import { Expected, VerbHead } from './ConjSession'
+import { Expected, FaultNote, VerbHead } from './ConjSession'
+import { journalFaults } from '../conj/faults'
 import QuizCard from './QuizCard'
 import SelfCheckCard from './SelfCheckCard'
 
@@ -63,7 +64,9 @@ function ConjStep({
 
   return (
     <div className="quiz conj-card">
-      <p className="fr quiz-count">{caption} · Conjugaison</p>
+      <p className="fr quiz-count">
+        {caption} · Conjugaison{item.fault ? ' · tirée de ton journal' : ''}
+      </p>
       <VerbHead verb={item.verb} />
       <p className="quiz-prompt fr">
         Mets-le à la forme <strong lang="ja">{info.ja}</strong> — {info.fr}
@@ -109,6 +112,7 @@ function ConjStep({
           </p>
           <Expected verb={item.verb} form={item.form} />
           <p className="fix-why fr">{explain(item.verb, form)}</p>
+          <FaultNote fault={item.fault} />
           <div className="actions">
             <button type="button" className="sketch primary" autoFocus onClick={onNext}>
               {nextLabel}
@@ -169,7 +173,7 @@ export default function MixedSeries({ entries, library, furigana, deck, onClose 
           question,
         })),
         conjugation: conjState.current
-          ? buildSession(conjState.current, verbs, todayId(), 'form', MIXED_SIZE)
+          ? buildSession(conjState.current, verbs, todayId(), 'form', MIXED_SIZE, Math.random, journalFaults(entries, verbs))
               .filter((item) => item.form !== GROUP_FORM)
               .map((item) => ({ kind: 'conjugation' as const, item }))
           : [],

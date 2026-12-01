@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { deckVerbs } from '../conj/verbs'
-import { FORMS, type FormId } from '../conj/engine'
+import { FORMS, formInfo, type FormId } from '../conj/engine'
+import { journalFaults } from '../conj/faults'
 import {
   buildSession,
   conjStats,
@@ -9,20 +10,27 @@ import {
   unlockedForms,
   unlockProgress,
   dueItems,
+  formDue,
+  pendingFaults,
+  cardKey,
   EMPTY_CONJ,
   UNLOCK_RIGHT,
   UNLOCK_WINDOW,
   type ConjState,
+  type JournalFault,
   type SessionItem,
   type UnlockProgress,
 } from '../conj/srs'
-import { loadConj, saveConj, todayId } from '../db'
-import type { AnkiLibrary } from '../types'
+import { listEntries, loadConj, saveConj, todayId } from '../db'
+import { formatDayFr } from '../format'
+import type { AnkiLibrary, Entry } from '../types'
 import ConjSession from './ConjSession'
 import { BlockTitle } from './Block'
 
 const heading = <BlockTitle role="train" ja="活用">Conjugaison</BlockTitle>
 const SERIES_SIZE = 10
+/** Fautes montrées dans le bloc avant « … et N autres ». */
+const FAULTS_SHOWN = 5
 
 const formNames = (ids: FormId[]) => ids.map((id) => FORMS.find((f) => f.id === id)!.ja).join('、')
 
@@ -61,12 +69,47 @@ function NextForms({ progress }: { progress: UnlockProgress }) {
   )
 }
 
+/** Les cartes que tes dernières corrections font passer devant (S9.2). */
+function FromEntries({ faults }: { faults: JournalFault[] }) {
+  if (faults.length === 0) return null
+  const rest = faults.length - FAULTS_SHOWN
+  return (
+    <>
+      <h3 className="sub fr">Tirées de tes entrées</h3>
+      <ul className="point-list" lang="ja">
+        {faults.slice(0, FAULTS_SHOWN).map((f) => (
+          <li key={cardKey(f.verb, f.form)}>
+            <span className="mark red-ink">△</span> {f.verb.ja}
+            <span className="fr">
+              {' '}
+              — {formInfo(f.form).ja} · {formatDayFr(f.entryId)}
+            </span>
+          </li>
+        ))}
+        {rest > 0 && (
+          <li className="fr" lang="fr">
+            … et {rest} autre{s(rest)}
+          </li>
+        )}
+      </ul>
+    </>
+  )
+}
+
 /** Entraînement à la conjugaison, avec les verbes de ton deck Anki. */
 export default function ConjSection({ library }: { library: AnkiLibrary | null }) {
   const verbs = useMemo(() => deckVerbs(library), [library])
   const [state, setState] = useState<ConjState | null>(null)
+  const [entries, setEntries] = useState<Entry[] | null>(null)
+  const faults = useMemo(() => journalFaults(entries ?? [], verbs), [entries, verbs])
   const [session, setSession] = useState<{ kind: 'form' | 'group'; items: SessionItem[] } | null>(null)
   const today = todayId()
+
+  useEffect(() => {
+    void listEntries()
+      .then(setEntries)
+      .catch(() => setEntries([]))
+  }, [])
 
   useEffect(() => {
     void loadConj()
@@ -74,7 +117,7 @@ export default function ConjSection({ library }: { library: AnkiLibrary | null }
       .catch(() => setState({ ...EMPTY_CONJ, cards: {}, recent: [], hidden: [] }))
   }, [session])
 
-  if (!state) return null
+  if (!state || !entries) return null
 
   if (verbs.length === 0) {
     return (
@@ -88,7 +131,7 @@ export default function ConjSection({ library }: { library: AnkiLibrary | null }
   }
 
   function start(kind: 'form' | 'group') {
-    setSession({ kind, items: buildSession(state!, verbs, today, kind, SERIES_SIZE) })
+    setSession({ kind, items: buildSession(state!, verbs, today, kind, SERIES_SIZE, Math.random, faults) })
   }
 
   if (session) {
@@ -105,8 +148,8 @@ export default function ConjSection({ library }: { library: AnkiLibrary | null }
     )
   }
 
-  const stats = conjStats(state, verbs, today)
-  const dueForm = dueItems(state, verbs, today, 'form').length
+  const stats = conjStats(state, verbs, today, faults)
+  const dueForm = formDue(state, verbs, today, faults).length
   const dueGroup = dueItems(state, verbs, today, 'group').length
   const unlocked = new Set(unlockedForms(state))
   const progress = unlockProgress(state)
@@ -129,6 +172,7 @@ export default function ConjSection({ library }: { library: AnkiLibrary | null }
         <span lang="ja">{formNames(FORMS.filter((f) => unlocked.has(f.id)).map((f) => f.id))}</span>.
       </p>
       {progress && <NextForms progress={progress} />}
+      <FromEntries faults={pendingFaults(state, verbs, faults)} />
       <div className="actions">
         <button type="button" className="sketch primary" onClick={() => start('form')}>
           Mets-le à la forme…{dueForm > 0 ? ` (${dueForm})` : ''}

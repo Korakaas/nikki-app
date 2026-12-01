@@ -18,6 +18,17 @@ export function formatDateJa(id: string, withYear = false): string {
   return `${withYear ? `${y}年` : ''}${m}月${d}日${weekday}`
 }
 
+const MONTHS_FR = [
+  'janvier', 'février', 'mars', 'avril', 'mai', 'juin',
+  'juillet', 'août', 'septembre', 'octobre', 'novembre', 'décembre',
+]
+
+/** « 28 novembre » à partir d'un identifiant YYYY-MM-DD ; l'année n'est ajoutée que si ce n'est pas celle en cours. */
+export function formatDayFr(id: string, today = new Date()): string {
+  const [y, m, d] = id.split('-').map(Number)
+  return `${d === 1 ? '1er' : d} ${MONTHS_FR[m - 1]}${y === today.getFullYear() ? '' : ` ${y}`}`
+}
+
 /** Compte les caractères « utiles » (sans espaces ni retours à la ligne). */
 export function countChars(text: string): number {
   return Array.from(text.replace(/\s/g, '')).length

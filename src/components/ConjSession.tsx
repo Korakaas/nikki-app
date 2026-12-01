@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { conjugate, checkAnswer, explain, formInfo, GROUP_LABEL, type Group, type Verb } from '../conj/engine'
 import { answerCard, cardKey, GROUP_FORM, hideVerb, type ConjState, type SessionItem } from '../conj/srs'
 import { loadConj, saveConj, todayId } from '../db'
+import { formatDayFr } from '../format'
 
 type QItem = SessionItem & { retry?: boolean }
 
@@ -49,6 +50,19 @@ export function Expected({ verb, form }: { verb: Verb; form: SessionItem['form']
       {c.alternatives.length > 0 && (
         <span className="conj-alt fr"> · aussi : {c.alternatives.join('、')}</span>
       )}
+    </p>
+  )
+}
+
+/** Pour une carte tirée de ton journal : ce que tu avais écrit ce jour-là (S9.2). */
+export function FaultNote({ fault }: { fault: SessionItem['fault'] }) {
+  if (!fault) return null
+  return (
+    <p className="fix-why fr">
+      Le {formatDayFr(fault.entryId)}, tu avais écrit :{' '}
+      <span lang="ja" className="red-ink">
+        {fault.original}
+      </span>
     </p>
   )
 }
@@ -187,7 +201,7 @@ export default function ConjSession({ items, onClose, onAgain }: Props) {
     <div className="quiz conj-card">
       <p className="fr quiz-count">
         {`Carte ${index + 1} sur ${queue.length}`}
-        {item.retry ? ' · seconde chance' : item.fresh ? ' · nouveau' : ' · à revoir'}
+        {item.retry ? ' · seconde chance' : item.fault ? ' · tirée de ton journal' : item.fresh ? ' · nouveau' : ' · à revoir'}
       </p>
       <VerbHead verb={item.verb} />
 
@@ -279,6 +293,7 @@ export default function ConjSession({ items, onClose, onAgain }: Props) {
             <>
               <Expected verb={item.verb} form={item.form} />
               <p className="fix-why fr">{explain(item.verb, item.form as Exclude<SessionItem['form'], 'group'>)}</p>
+              <FaultNote fault={item.fault} />
             </>
           )}
           <div className="actions">

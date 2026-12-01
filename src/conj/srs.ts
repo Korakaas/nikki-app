@@ -172,6 +172,18 @@ export interface SessionItem {
   form: CardForm
   /** Carte déjà vue (révision) ou nouvelle. */
   fresh: boolean
+  /** Carte tirée d'une entrée : le jour, et ce qui y était écrit (S9.2). */
+  fault?: { entryId: string; original: string }
+}
+
+/** Faute de conjugaison relevée dans une entrée sur un verbe du deck (voir faults.ts). */
+export interface JournalFault {
+  verb: Verb
+  form: FormId
+  entryId: string
+  original: string
+  /** Moment de la correction qui l'a relevée. */
+  at: number
 }
 
 /** Poids d'un verbe pour les nouvelles cartes : groupes équilibrés, pièges favorisés. */
@@ -218,7 +230,33 @@ export function dueItems(
   return out.map((o) => o.item)
 }
 
-/** Construit une séance : les révisions dues d'abord, puis des cartes nouvelles. */
+/** Les fautes pas encore retravaillées : aucune réponse sur la carte depuis la correction. */
+export function pendingFaults(state: ConjState, verbs: Verb[], faults: JournalFault[]): JournalFault[] {
+  const byJa = new Map(verbs.map((v) => [v.ja, v]))
+  return faults.filter((f) => {
+    const verb = byJa.get(f.verb.ja)
+    if (!verb || !isAvailable(state, verb, f.form)) return false
+    const card = state.cards[cardKey(verb, f.form)]
+    return !card || card.last < f.at
+  })
+}
+
+/**
+ * Cartes de formes à faire aujourd'hui : d'abord celles tirées de tes entrées (même si la forme
+ * n'est pas encore débloquée), puis les révisions dues.
+ */
+export function formDue(state: ConjState, verbs: Verb[], today: string, faults: JournalFault[] = []): SessionItem[] {
+  const first: SessionItem[] = pendingFaults(state, verbs, faults).map((f) => ({
+    verb: f.verb,
+    form: f.form,
+    fresh: !state.cards[cardKey(f.verb, f.form)],
+    fault: { entryId: f.entryId, original: f.original },
+  }))
+  const taken = new Set(first.map((i) => cardKey(i.verb, i.form)))
+  return [...first, ...dueItems(state, verbs, today, 'form').filter((i) => !taken.has(cardKey(i.verb, i.form)))]
+}
+
+/** Construit une séance : les cartes tirées de tes entrées, les révisions dues, puis des cartes nouvelles. */
 export function buildSession(
   state: ConjState,
   verbs: Verb[],
@@ -226,8 +264,9 @@ export function buildSession(
   kind: 'form' | 'group',
   size = 10,
   rnd: () => number = Math.random,
+  faults: JournalFault[] = [],
 ): SessionItem[] {
-  const session = dueItems(state, verbs, today, kind).slice(0, size)
+  const session = (kind === 'form' ? formDue(state, verbs, today, faults) : dueItems(state, verbs, today, kind)).slice(0, size)
   const taken = new Set(session.map((s) => cardKey(s.verb, s.form)))
   const forms: CardForm[] = kind === 'group' ? [GROUP_FORM] : unlockedForms(state)
   const pool = verbs.filter((v) => !state.hidden.includes(v.ja))
@@ -240,9 +279,10 @@ export function buildSession(
     taken.add(key)
     session.push({ verb, form, fresh: true })
   }
-  // Mélange léger : les cartes dues ne sont pas toutes devant les nouvelles.
-  for (let i = session.length - 1; i > 0; i--) {
-    const j = Math.floor(rnd() * (i + 1))
+  // Mélange léger : les cartes dues ne sont pas toutes devant les nouvelles. Celles de tes entrées restent en tête.
+  const head = session.filter((i) => i.fault).length
+  for (let i = session.length - 1; i > head; i--) {
+    const j = head + Math.floor(rnd() * (i - head + 1))
     ;[session[i], session[j]] = [session[j], session[i]]
   }
   return session
@@ -258,7 +298,7 @@ export interface ConjStats {
   groupWrong: number
 }
 
-export function conjStats(state: ConjState, verbs: Verb[], today: string): ConjStats {
+export function conjStats(state: ConjState, verbs: Verb[], today: string, faults: JournalFault[] = []): ConjStats {
   const byJa = new Map(verbs.map((v) => [v.ja, v]))
   let seen = 0
   let acquired = 0
@@ -288,7 +328,7 @@ export function conjStats(state: ConjState, verbs: Verb[], today: string): ConjS
   return {
     seen,
     acquired,
-    due: dueItems(state, verbs, today, 'form').length + dueItems(state, verbs, today, 'group').length,
+    due: formDue(state, verbs, today, faults).length + dueItems(state, verbs, today, 'group').length,
     resistant,
     groupRight,
     groupWrong,
