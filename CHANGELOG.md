@@ -1,5 +1,10 @@
 # Journal des changements
 
+## Lot 11 : taper sa correction (2026-12-01)
+
+- S6.6 « Un champ pour taper ma réponse » : sous la phrase, un champ facultatif pour réécrire le passage souligné. Après « Voir la correction », ta réponse s'affiche ; identique (kanji ou kana, ponctuation et espaces ignorés) : « Exactement ça ! ». Sinon aucun message d'échec, et tu te notes toujours toi-même. La réponse tapée n'est pas enregistrée. Coût API : 0 €.
+- Données : sauvegardes inchangées (version 2) ; la clé API n'y est toujours pas.
+
 ## Lot 10 : corriger ses fautes de tête (2026-12-01)
 
 - S6.5 « Quiz de mes erreurs : corriger de tête » : il n'y a plus de réponses à choisir (les pièges venaient d'autres phrases et n'avaient aucun rapport avec la question). Ta phrase s'affiche avec le passage fautif souligné et « Comment tu le corrigerais ? » ; « Voir la correction » montre la phrase corrigée (les autres fautes de la phrase le sont aussi, sauf celles que tu as retirées ; seule celle de la question est en vert) et l'explication, puis « Je l'avais » ou « Pas encore ». Quand la faute couvre toute la phrase, la phrase précédente de l'entrée est affichée. Vaut pour « Revoir mes erreurs », « J'ai 2 minutes » et la révision éclair. Les exercices de particules et de verbes ne changent pas. Coût API : 0 €.

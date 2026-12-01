@@ -1,4 +1,4 @@
-import { plainText } from './furigana'
+import { parseMarkup, plainText } from './furigana'
 import { addDays } from './format'
 import type { Entry, ErrorKind } from './types'
 
@@ -210,6 +210,22 @@ export function buildQuiz(
   }
 
   return chosen.map((item) => withFixes(item, history))
+}
+
+/** Ponctuation et espaces ne comptent pas ; le trait long des katakana (ー), si. */
+const IGNORED = /[\s。、，．,.!?「」『』()\[\]【】・･\-—–~〜…"'“”‘’:;]/g
+
+const bare = (s: string) => s.normalize('NFKC').replace(IGNORED, '')
+
+/** La réponse tapée est-elle exactement la correction ? Chaque groupe de kanji peut être écrit en kana (S6.6). */
+export function sameAnswer(typed: string, corrected: string): boolean {
+  const answer = bare(typed)
+  if (!answer) return false
+  const escape = (s: string) => bare(s).replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+  const pattern = parseMarkup(corrected)
+    .map((s) => (s.type === 'text' ? escape(s.text) : `(?:${escape(s.base)}|${escape(s.reading)})`))
+    .join('')
+  return new RegExp(`^${pattern}$`).test(answer)
 }
 
 /** Ajoute une réponse à l'historique (sans modifier l'ancien). */
