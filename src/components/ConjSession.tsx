@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { conjugate, checkAnswer, explain, formInfo, GROUP_LABEL, type Group, type Verb } from '../conj/engine'
+import { conjugate, explain, formInfo, judgeAnswer, GROUP_LABEL, type Group, type Verb } from '../conj/engine'
 import { answerCard, cardKey, GROUP_FORM, hideVerb, type ConjState, type SessionItem } from '../conj/srs'
 import { loadConj, saveConj, todayId } from '../db'
 import { formatDayFr } from '../format'
@@ -54,6 +54,26 @@ export function Expected({ verb, form }: { verb: Verb; form: SessionItem['form']
   )
 }
 
+/** « Bien joué », « Juste, mais familier » ou « Pas tout à fait ». */
+export function VerdictLine({ right, familiar }: { right: boolean; familiar?: string }) {
+  return (
+    <p className={right ? 'green-ink' : 'red-ink'}>
+      <span lang="fr">{familiar ? 'Juste, mais familier.' : right ? 'Bien joué !' : 'Pas tout à fait.'}</span>
+    </p>
+  )
+}
+
+/** Après une réponse sans ら (S9.4) : où elle se dit, et ce qu'on attend à l'écrit. */
+export function FamiliarNote({ verb, typed }: { verb: Verb; typed?: string }) {
+  if (!typed) return null
+  return (
+    <p className="fix-why fr">
+      <span lang="ja">{typed.trim()}</span> (<span lang="ja">ら抜き</span>) se dit beaucoup à l'oral. À l'écrit et au JLPT, on
+      attend <span lang="ja">{conjugate(verb, 'potential')?.ja}</span>.
+    </p>
+  )
+}
+
 /** Pour une carte tirée de ton journal : ce que tu avais écrit ce jour-là (S9.2). */
 export function FaultNote({ fault }: { fault: SessionItem['fault'] }) {
   if (!fault) return null
@@ -80,7 +100,7 @@ export default function ConjSession({ items, onClose, onAgain }: Props) {
   const [queue, setQueue] = useState<QItem[]>(items)
   const [index, setIndex] = useState(0)
   const [typed, setTyped] = useState('')
-  const [result, setResult] = useState<{ right: boolean; picked?: string } | null>(null)
+  const [result, setResult] = useState<{ right: boolean; picked?: string; familiar?: string } | null>(null)
   const [score, setScore] = useState(0)
   const [total, setTotal] = useState(0)
   const [missed, setMissed] = useState<Missed[]>([])
@@ -116,8 +136,9 @@ export default function ConjSession({ items, onClose, onAgain }: Props) {
 
   function submitForm(raw: string) {
     if (!item || result || item.form === GROUP_FORM) return
-    const right = raw.trim() !== '' && checkAnswer(item.verb, item.form, raw)
-    setResult({ right })
+    const verdict = judgeAnswer(item.verb, item.form, raw)
+    const right = verdict !== 'wrong'
+    setResult({ right, familiar: verdict === 'familiar' ? raw : undefined })
     void record(item, right)
   }
 
@@ -276,9 +297,7 @@ export default function ConjSession({ items, onClose, onAgain }: Props) {
 
       {result && (
         <div className="quiz-result">
-          <p className={result.right ? 'green-ink' : 'red-ink'}>
-            <span lang="fr">{result.right ? 'Bien joué !' : 'Pas tout à fait.'}</span>
-          </p>
+          <VerdictLine right={result.right} familiar={result.familiar} />
           {isGroup ? (
             <p className="fix-why fr">
               {GROUP_LABEL[item.verb.group]}.{' '}
@@ -292,6 +311,7 @@ export default function ConjSession({ items, onClose, onAgain }: Props) {
           ) : (
             <>
               <Expected verb={item.verb} form={item.form} />
+              <FamiliarNote verb={item.verb} typed={result.familiar} />
               <p className="fix-why fr">{explain(item.verb, item.form as Exclude<SessionItem['form'], 'group'>)}</p>
               <FaultNote fault={item.fault} />
             </>

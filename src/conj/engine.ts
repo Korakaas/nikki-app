@@ -222,6 +222,20 @@ export function checkAnswer(v: Verb, form: FormId, typed: string): boolean {
   return acceptedAnswers(v, form).some((a) => a.normalize('NFKC') === clean)
 }
 
+export type Verdict = 'right' | 'familiar' | 'wrong'
+
+/**
+ * Juge une réponse tapée (S9.4). « Familier » : le potentiel sans ら (食べれる, 来れる), courant à l'oral,
+ * compté juste. Seulement au potentiel des verbes du groupe 2 et de 来る : au passif, c'est une faute.
+ */
+export function judgeAnswer(v: Verb, form: FormId, typed: string): Verdict {
+  if (checkAnswer(v, form, typed)) return 'right'
+  if (form !== 'potential' || (v.group !== 'ichidan' && v.group !== 'kuru')) return 'wrong'
+  const clean = typed.normalize('NFKC').replace(/\s+/g, '')
+  const withoutRa = acceptedAnswers(v, form).map((a) => a.normalize('NFKC').replace(/られる$/, 'れる'))
+  return withoutRa.includes(clean) ? 'familiar' : 'wrong'
+}
+
 // ------------------------------------------------------------------ explications
 
 const ENDING_NOTE: Record<string, string> = {

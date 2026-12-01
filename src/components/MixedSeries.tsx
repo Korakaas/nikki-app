@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { conjugate, checkAnswer, explain, formInfo } from '../conj/engine'
+import { conjugate, explain, formInfo, judgeAnswer } from '../conj/engine'
 import { answerCard, buildSession, cardKey, GROUP_FORM, type ConjState, type SessionItem } from '../conj/srs'
 import { deckVerbs } from '../conj/verbs'
 import { loadConj, loadQuizHistory, saveConj, saveQuizHistory, saveTwoMinutesDay, todayId } from '../db'
@@ -10,7 +10,7 @@ import { buildTeiruSlots, SITUATION_FR, type Situation } from '../teiru'
 import { buildTransitivityDrill, transitivityLinks } from '../transitivity'
 import type { AnkiLibrary, Entry, FuriganaFrom } from '../types'
 import { Jp } from '../furigana'
-import { Expected, FaultNote, VerbHead } from './ConjSession'
+import { Expected, FamiliarNote, FaultNote, VerbHead, VerdictLine } from './ConjSession'
 import { journalFaults } from '../conj/faults'
 import QuizCard from './QuizCard'
 import SelfCheckCard from './SelfCheckCard'
@@ -46,7 +46,7 @@ function ConjStep({
   onQuit: () => void
 }) {
   const [typed, setTyped] = useState('')
-  const [result, setResult] = useState<boolean | null>(null)
+  const [result, setResult] = useState<{ right: boolean; familiar?: string } | null>(null)
   const inputRef = useRef<HTMLInputElement>(null)
   const form = item.form as Exclude<SessionItem['form'], 'group'>
   const info = formInfo(form)
@@ -57,8 +57,9 @@ function ConjStep({
 
   function submit(raw: string) {
     if (result !== null) return
-    const right = raw.trim() !== '' && checkAnswer(item.verb, form, raw)
-    setResult(right)
+    const verdict = judgeAnswer(item.verb, form, raw)
+    const right = verdict !== 'wrong'
+    setResult({ right, familiar: verdict === 'familiar' ? raw : undefined })
     onAnswer(right)
   }
 
@@ -107,10 +108,9 @@ function ConjStep({
       </form>
       {result !== null && (
         <div className="quiz-result">
-          <p className={result ? 'green-ink' : 'red-ink'}>
-            <span lang="fr">{result ? 'Bien joué !' : 'Pas tout à fait.'}</span>
-          </p>
+          <VerdictLine right={result.right} familiar={result.familiar} />
           <Expected verb={item.verb} form={item.form} />
+          <FamiliarNote verb={item.verb} typed={result.familiar} />
           <p className="fix-why fr">{explain(item.verb, form)}</p>
           <FaultNote fault={item.fault} />
           <div className="actions">
