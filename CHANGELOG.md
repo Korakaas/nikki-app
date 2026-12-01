@@ -1,5 +1,10 @@
 # Journal des changements
 
+## Lot 10 : corriger ses fautes de tête (2026-12-01)
+
+- S6.5 « Quiz de mes erreurs : corriger de tête » : il n'y a plus de réponses à choisir (les pièges venaient d'autres phrases et n'avaient aucun rapport avec la question). Ta phrase s'affiche avec le passage fautif souligné et « Comment tu le corrigerais ? » ; « Voir la correction » montre la phrase corrigée (les autres fautes de la phrase le sont aussi, sauf celles que tu as retirées ; seule celle de la question est en vert) et l'explication, puis « Je l'avais » ou « Pas encore ». Quand la faute couvre toute la phrase, la phrase précédente de l'entrée est affichée. Vaut pour « Revoir mes erreurs », « J'ai 2 minutes » et la révision éclair. Les exercices de particules et de verbes ne changent pas. Coût API : 0 €.
+- Données : même historique de révision, même format de sauvegarde (version 2) ; la clé API n'y est toujours pas.
+
 ## Lot 9 : restauration complète et règle de sécurité (2026-11-30)
 
 - S16.6 « Restauration : retrouver les dernières réponses de conjugaison » : une sauvegarde restaurée sur une appli vide reprend aussi les dernières réponses écrites, qui servent à débloquer le palier suivant (elles étaient perdues). Sur une appli déjà utilisée : on garde celles du palier le plus haut, ou, au même palier, du côté qui a répondu le plus récemment. Coût API : 0 €.

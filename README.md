@@ -183,7 +183,7 @@ Dans l'onglet Stats, « Faire le bilan » envoie à Claude les entrées des 7 de
 
 ### Revoir ses erreurs (quiz)
 
-Dans Exercices : 5 questions tirées des erreurs corrigées (ta phrase avec un blanc, quatre formes à choisir). **Les fautes des 7 derniers jours passent en premier** (jour de l'entrée la plus récente où la faute apparaît) ; une faute récente déjà réussie aujourd'hui ne passe plus devant. Quand il n'y a plus de faute récente, le tirage est celui d'avant : types d'erreurs fréquents et erreurs ratées en priorité, celles réussies hier moins (`src/quiz.ts`, `buildQuiz` avec `recentFrom`). Même règle dans la carte « après la correction » et dans « J'ai 2 minutes ». Aucun appel à l'API.
+Dans Exercices : 5 questions tirées des erreurs corrigées. Ta phrase s'affiche avec le passage fautif souligné (et la phrase précédente quand la faute couvre toute la phrase) ; tu la corriges de tête, « Voir la correction » montre la phrase avec toutes ses fautes corrigées (celle de la question en vert, sans les fautes retirées) et l'explication, puis tu te notes « Je l'avais » ou « Pas encore » (`src/components/SelfCheckCard.tsx`). Aucune réponse à choisir. **Les fautes des 7 derniers jours passent en premier** (jour de l'entrée la plus récente où la faute apparaît) ; une faute récente déjà réussie aujourd'hui ne passe plus devant. Quand il n'y a plus de faute récente, le tirage est celui d'avant : types d'erreurs fréquents et erreurs ratées en priorité, celles réussies hier moins (`src/quiz.ts`, `buildQuiz` avec `recentFrom`). Même règle dans la carte « après la correction » et dans « J'ai 2 minutes ». Aucun appel à l'API.
 
 ### Exercices de particules
 
@@ -359,7 +359,7 @@ src/
   aiTool.ts          appel d'un outil Claude : modèle léger d'abord, puis principal
   say.ts, unblock.ts « Comment dit-on… ? » et « Je bloque » (feuille Aide)
   ask.ts, thread.ts  questions sur une correction : requête, enregistrement du fil
-  quiz.ts            mini-quiz d'erreurs
+  quiz.ts            mini-quiz d'erreurs (tirage et découpage de la phrase)
   transitivity.ts    paires 自動詞 / 他動詞 et exercices
   conj/              moteur de conjugaison, verbes du deck, révision espacée
   backup.ts          sauvegarde, import, rappel hebdomadaire

@@ -5,15 +5,17 @@ import { deckVerbs } from '../conj/verbs'
 import { loadConj, loadQuizHistory, saveConj, saveQuizHistory, saveTwoMinutesDay, todayId } from '../db'
 import { fillPlan, MIXED_SIZE, planMixed, type MixedKind } from '../mixed'
 import { buildParticleDrill } from '../particles'
-import { buildQuiz, collectItems, recentFromDay, recordAnswer, type QuizHistory, type QuizQuestion } from '../quiz'
+import { buildQuiz, collectItems, recentFromDay, recordAnswer, type QuizHistory, type QuizItem, type QuizQuestion } from '../quiz'
 import { buildTransitivityDrill, transitivityLinks } from '../transitivity'
 import type { AnkiLibrary, Entry, FuriganaFrom } from '../types'
 import { Jp } from '../furigana'
 import { Expected, VerbHead } from './ConjSession'
 import QuizCard from './QuizCard'
+import SelfCheckCard from './SelfCheckCard'
 
 type Step =
-  | { kind: 'errors' | 'particle' | 'transitivity'; question: QuizQuestion }
+  | { kind: 'errors'; fault: QuizItem }
+  | { kind: 'particle' | 'transitivity'; question: QuizQuestion }
   | { kind: 'conjugation'; item: SessionItem }
 
 interface Props {
@@ -150,7 +152,7 @@ export default function MixedSeries({ entries, library, furigana, deck, onClose 
         errors:
           errorItems.length >= 3
             ? buildQuiz(errorItems, history.current, MIXED_SIZE, Math.random, Date.now(), recentFromDay(todayId())).map(
-                (question) => ({ kind: 'errors' as const, question }),
+                (fault) => ({ kind: 'errors' as const, fault }),
               )
             : [],
         particle: buildParticleDrill(entries, history.current, MIXED_SIZE).map((question) => ({
@@ -199,10 +201,11 @@ export default function MixedSeries({ entries, library, furigana, deck, onClose 
 
   if (!steps) return <>{heading}</>
 
-  async function answerQuiz(step: Step & { question: QuizQuestion }, right: boolean) {
+  async function answerQuiz(step: Exclude<Step, { kind: 'conjugation' }>, right: boolean) {
     if (right) setScore((s) => s + 1)
     else setMissed((m) => [...m, step])
-    history.current = recordAnswer(history.current, step.question.item.key, right)
+    const key = step.kind === 'errors' ? step.fault.key : step.question.item.key
+    history.current = recordAnswer(history.current, key, right)
     await saveQuizHistory(history.current).catch(() => undefined)
   }
 
@@ -244,12 +247,12 @@ export default function MixedSeries({ entries, library, furigana, deck, onClose 
                   <li key={i}>
                     {m.kind === 'errors' ? (
                       <p className="fix-line" lang="ja">
-                        <del className="fix-original">{m.question.item.original}</del>
+                        <del className="fix-original">{m.fault.original}</del>
                         <span className="fix-arrow" aria-hidden="true">
                           →
                         </span>
                         <span className="red-ink">
-                          <Jp text={m.question.item.corrected} furigana={furigana} />
+                          <Jp text={m.fault.corrected} furigana={furigana} />
                         </span>
                       </p>
                     ) : 'question' in m ? (
@@ -301,15 +304,22 @@ export default function MixedSeries({ entries, library, furigana, deck, onClose 
           onNext={() => setIndex(index + 1)}
           onQuit={onClose}
         />
+      ) : step.kind === 'errors' ? (
+        <SelfCheckCard
+          key={`${index}-${step.fault.key}`}
+          item={step.fault}
+          furigana={furigana}
+          caption={caption}
+          onAnswer={(right) => void answerQuiz(step, right)}
+          onNext={() => setIndex(index + 1)}
+        />
       ) : (
         <QuizCard
           key={`${index}-${step.question.item.key}`}
           question={step.question}
           furigana={furigana}
           prompt={
-            step.kind === 'errors'
-              ? undefined
-              : step.kind === 'particle'
+            step.kind === 'particle'
                 ? 'Quelle particule ?'
                 : step.question.item.key.endsWith('|c')
                   ? 'Transitif ou intransitif ?'

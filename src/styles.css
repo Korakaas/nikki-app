@@ -1169,6 +1169,32 @@ button.muted-link {
   line-height: 1.6;
 }
 
+/* Corriger de tête (S6.5) : passage fautif souligné, correction surlignée au vert */
+.quiz-previous {
+  margin: 4px 0 0;
+  color: var(--pencil);
+  font-size: 1.1rem;
+  line-height: 1.6;
+}
+
+.quiz-fault {
+  text-decoration-thickness: 2px;
+  text-underline-offset: 5px;
+}
+
+.quiz-fix {
+  background: transparent;
+  color: var(--green);
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 5px;
+}
+
+.quiz-result p.quiz-corrected {
+  margin: 0 0 8px;
+  font-size: 1.35rem;
+}
+
 .quiz-options {
   display: flex;
   flex-direction: column;

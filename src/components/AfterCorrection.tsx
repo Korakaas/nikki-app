@@ -4,11 +4,11 @@ import { deckVerbs } from '../conj/verbs'
 import { listEntries, loadAnki, loadConj, loadQuizHistory, saveQuizHistory, todayId } from '../db'
 import { Jp, plainText } from '../furigana'
 import { applyFixes, diffChars, squash } from '../rewrite'
-import { buildQuiz, collectItems, hideItem, recentFromDay, recordAnswer, type QuizHistory, type QuizQuestion } from '../quiz'
+import { buildQuiz, collectItems, hideItem, recentFromDay, recordAnswer, type QuizHistory, type QuizItem } from '../quiz'
 import type { BonusSentence, Correction, FuriganaFrom } from '../types'
 import Chevron from './Chevron'
 import ConjSession from './ConjSession'
-import QuizCard from './QuizCard'
+import SelfCheckCard from './SelfCheckCard'
 
 
 /** Une ligne du bloc « Pour continuer » : mot japonais, titre, chevron ; un tap déplie le contenu dessous (S18.14). */
@@ -91,7 +91,7 @@ export function QuickReview({
   correctionKey: number
   furigana: FuriganaFrom
 }) {
-  const [question, setQuestion] = useState<QuizQuestion | null>(null)
+  const [question, setQuestion] = useState<QuizItem | null>(null)
   const [open, setOpen] = useState(false)
   const history = useRef<QuizHistory>({})
 
@@ -113,17 +113,17 @@ export function QuickReview({
   if (!question) return null
   return (
     <ContinueRow ja="復習" title="Révision éclair" open={open} onToggle={() => setOpen((v) => !v)}>
-      <QuizCard
-        key={question.item.key}
-        question={question}
+      <SelfCheckCard
+        key={question.key}
+        item={question}
         furigana={furigana}
         onHide={() => {
-          history.current = hideItem(history.current, question.item.key)
+          history.current = hideItem(history.current, question.key)
           void saveQuizHistory(history.current).catch(() => undefined)
           setQuestion(null)
         }}
         onAnswer={(right) => {
-          history.current = recordAnswer(history.current, question.item.key, right)
+          history.current = recordAnswer(history.current, question.key, right)
           void saveQuizHistory(history.current).catch(() => undefined)
         }}
       />

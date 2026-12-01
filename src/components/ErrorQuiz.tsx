@@ -1,8 +1,8 @@
 import { useRef, useState } from 'react'
 import { loadQuizHistory, saveQuizHistory, todayId } from '../db'
 import { Jp } from '../furigana'
-import { buildQuiz, collectItems, hideItem, recentFromDay, recordAnswer, type QuizHistory, type QuizQuestion } from '../quiz'
-import QuizCard from './QuizCard'
+import { buildQuiz, collectItems, hideItem, recentFromDay, recordAnswer, type QuizHistory, type QuizItem } from '../quiz'
+import SelfCheckCard from './SelfCheckCard'
 import type { Entry, FuriganaFrom } from '../types'
 import { BlockTitle } from './Block'
 
@@ -13,13 +13,13 @@ interface Props {
 
 const MIN_ITEMS = 3
 
-/** Mini-quiz : on te montre ta phrase fautive, tu retrouves la bonne forme. */
+/** Mini-quiz : on te montre ta phrase fautive, tu la corriges de tête. */
 export default function ErrorQuiz({ entries, furigana }: Props) {
   const items = collectItems(entries)
-  const [questions, setQuestions] = useState<QuizQuestion[] | null>(null)
+  const [questions, setQuestions] = useState<QuizItem[] | null>(null)
   const [index, setIndex] = useState(0)
   const [score, setScore] = useState(0)
-  const [missed, setMissed] = useState<QuizQuestion[]>([])
+  const [missed, setMissed] = useState<QuizItem[]>([])
   const history = useRef<QuizHistory>({})
 
   async function start() {
@@ -30,17 +30,17 @@ export default function ErrorQuiz({ entries, furigana }: Props) {
     setMissed([])
   }
 
-  async function answer(q: QuizQuestion, right: boolean) {
+  async function answer(q: QuizItem, right: boolean) {
     if (right) setScore((s) => s + 1)
     else setMissed((m) => [...m, q])
-    history.current = recordAnswer(history.current, q.item.key, right)
+    history.current = recordAnswer(history.current, q.key, right)
     await saveQuizHistory(history.current).catch(() => undefined)
   }
 
-  async function hide(q: QuizQuestion) {
-    history.current = hideItem(history.current, q.item.key)
+  async function hide(q: QuizItem) {
+    history.current = hideItem(history.current, q.key)
     // La question suivante prend sa place : on ne change pas l'index.
-    setQuestions((qs) => qs?.filter((x) => x.item.key !== q.item.key) ?? null)
+    setQuestions((qs) => qs?.filter((x) => x.key !== q.key) ?? null)
     await saveQuizHistory(history.current).catch(() => undefined)
   }
 
@@ -100,14 +100,14 @@ export default function ErrorQuiz({ entries, furigana }: Props) {
               <h3 className="sub fr">À retenir</h3>
               <ul className="review-list">
                 {missed.map((q) => (
-                  <li key={q.item.key}>
+                  <li key={q.key}>
                     <p className="fix-line" lang="ja">
-                      <del className="fix-original">{q.item.original}</del>
+                      <del className="fix-original">{q.original}</del>
                       <span className="fix-arrow" aria-hidden="true">
                         →
                       </span>
                       <span className="red-ink">
-                        <Jp text={q.item.corrected} furigana={furigana} />
+                        <Jp text={q.corrected} furigana={furigana} />
                       </span>
                     </p>
                   </li>
@@ -132,14 +132,13 @@ export default function ErrorQuiz({ entries, furigana }: Props) {
   return (
     <>
       {heading}
-      <QuizCard
-        key={`${index}-${q.item.key}`}
-        question={q}
+      <SelfCheckCard
+        key={`${index}-${q.key}`}
+        item={q}
         furigana={furigana}
         caption={`Question ${index + 1} sur ${questions.length}`}
         onAnswer={(right) => void answer(q, right)}
         onHide={() => void hide(q)}
-        nextLabel={index + 1 >= questions.length ? 'Voir le résultat' : 'Suivante'}
         onNext={() => setIndex(index + 1)}
       />
     </>
