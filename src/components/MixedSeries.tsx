@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { conjugate, explain, formInfo, judgeAnswer } from '../conj/engine'
 import { answerCard, buildSession, cardKey, GROUP_FORM, type ConjState, type SessionItem } from '../conj/srs'
-import { deckVerbs } from '../conj/verbs'
+import { conjVerbs } from '../conj/basicVerbs'
 import { loadConj, loadQuizHistory, saveConj, saveQuizHistory, saveTwoMinutesDay, todayId } from '../db'
 import { fillPlan, MIXED_SIZE, planMixed, type MixedKind } from '../mixed'
 import { buildParticleDrill } from '../particles'
@@ -143,7 +143,7 @@ export default function MixedSeries({ entries, library, furigana, deck, onClose 
   const [missed, setMissed] = useState<Step[]>([])
   const history = useRef<QuizHistory>({})
   const conjState = useRef<ConjState | null>(null)
-  const verbs = useMemo(() => deckVerbs(library), [library])
+  const verbs = useMemo(() => conjVerbs(library), [library])
   const links = useMemo(() => transitivityLinks(entries), [entries])
 
   useEffect(() => {

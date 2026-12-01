@@ -323,7 +323,7 @@ export default function ConjSession({ items, onClose, onAgain }: Props) {
           </div>
           <p className="fr quiz-hide">
             <button type="button" className="link" onClick={() => void hide()}>
-              Retirer ce verbe (mauvais groupe ou mauvaise lecture dans le deck)
+              {item.verb.base ? 'Retirer ce verbe' : 'Retirer ce verbe (mauvais groupe ou mauvaise lecture dans le deck)'}
             </button>
           </p>
         </div>

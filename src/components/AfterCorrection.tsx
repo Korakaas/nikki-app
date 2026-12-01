@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { journalFaults } from '../conj/faults'
 import { buildSession, type SessionItem } from '../conj/srs'
-import { deckVerbs } from '../conj/verbs'
+import { conjVerbs } from '../conj/basicVerbs'
 import { listEntries, loadAnki, loadConj, loadQuizHistory, saveQuizHistory, todayId } from '../db'
 import { Jp, plainText } from '../furigana'
 import { applyFixes, diffChars, squash } from '../rewrite'
@@ -237,7 +237,7 @@ export function ConjDaily({ correctionKey }: { correctionKey: number }) {
     setFinished(null)
     void (async () => {
       const library = await loadAnki().catch(() => null)
-      const verbs = deckVerbs(library)
+      const verbs = conjVerbs(library)
       if (verbs.length === 0) return
       const state = await loadConj().catch(() => null)
       if (!state || cancelled) return

@@ -176,7 +176,7 @@ export interface SessionItem {
   fault?: { entryId: string; original: string }
 }
 
-/** Faute de conjugaison relevée dans une entrée sur un verbe du deck (voir faults.ts). */
+/** Faute de conjugaison relevée dans une entrée sur un verbe connu (voir faults.ts). */
 export interface JournalFault {
   verb: Verb
   form: FormId
@@ -269,7 +269,8 @@ export function buildSession(
   const session = (kind === 'form' ? formDue(state, verbs, today, faults) : dueItems(state, verbs, today, kind)).slice(0, size)
   const taken = new Set(session.map((s) => cardKey(s.verb, s.form)))
   const forms: CardForm[] = kind === 'group' ? [GROUP_FORM] : unlockedForms(state)
-  const pool = verbs.filter((v) => !state.hidden.includes(v.ja))
+  // Les verbes de base ne sont jamais tirés au hasard (S9.6) : seules tes fautes les font entrer.
+  const pool = verbs.filter((v) => !v.base && !state.hidden.includes(v.ja))
   let guard = 0
   while (session.length < size && guard++ < size * 60 && pool.length > 0) {
     const form = forms[Math.floor(rnd() * forms.length)]

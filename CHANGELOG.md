@@ -1,5 +1,10 @@
 # Journal des changements
 
+## Conjugaison : verbes de base (2026-12-01)
+
+- S9.6 : une faute sur un verbe courant absent de ton deck (学びた → 学んだ, 寒くなって → 寒くなった) crée maintenant sa carte, comme pour les verbes du deck. Ces verbes ne sortent jamais au hasard et ne comptent pas dans « verbes de ton deck ». En cas de doute, la faute est ignorée. Coût API : 0 €.
+- Données : sauvegardes inchangées (version 2) ; une carte de verbe de base est une carte ordinaire ; la clé API n'y est toujours pas.
+
 ## Exercices : blocs repliables (2026-12-01)
 
 - S18.22 : dans Exercices, chaque bloc (Point du jour, Particules, Conjugaison, Transitif ou intransitif, Revoir mes erreurs) se replie et se déplie en touchant son titre. Repliés la première fois, puis comme tu les as laissés sur ce téléphone. Replié, un bloc montre son titre et une ligne utile (« 3 à revoir aujourd'hui », « Série ouverte »…). Replier pendant une série ne la perd pas. « J'ai 2 minutes » reste visible en tête. Arriver depuis « À travailler cette semaine » déplie le bon bloc pour cette visite. Coût API : 0 €.

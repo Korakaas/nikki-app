@@ -12,6 +12,8 @@ export interface Verb {
   reading: string
   fr: string
   group: Group
+  /** Verbe de base absent du deck (S9.6) : il n'entre dans une série qu'après une faute. */
+  base?: boolean
 }
 
 export type FormId =

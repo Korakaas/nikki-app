@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
-import { deckVerbs } from '../conj/verbs'
+import { conjVerbs } from '../conj/basicVerbs'
 import { FORMS, formInfo, type FormId } from '../conj/engine'
 import { journalFaults } from '../conj/faults'
 import {
@@ -95,7 +95,8 @@ function FromEntries({ faults }: { faults: JournalFault[] }) {
 
 /** Entraînement à la conjugaison, avec les verbes de ton deck Anki. */
 export default function ConjSection({ library }: { library: AnkiLibrary | null }) {
-  const verbs = useMemo(() => deckVerbs(library), [library])
+  const verbs = useMemo(() => conjVerbs(library), [library])
+  const inDeck = useMemo(() => verbs.filter((v) => !v.base).length, [verbs])
   const [state, setState] = useState<ConjState | null>(null)
   const [entries, setEntries] = useState<Entry[] | null>(null)
   const faults = useMemo(() => journalFaults(entries ?? [], verbs), [entries, verbs])
@@ -155,9 +156,9 @@ export default function ConjSection({ library }: { library: AnkiLibrary | null }
   }
 
   return (
-    <ExerciseBlock id="conjugation" ja="活用" title="Conjugaison" summary={stats.due > 0 ? `${stats.due} à revoir aujourd'hui` : `${verbs.length} verbes de ton deck`}>
+    <ExerciseBlock id="conjugation" ja="活用" title="Conjugaison" summary={stats.due > 0 ? `${stats.due} à revoir aujourd'hui` : `${inDeck} verbes de ton deck`}>
       <p className="fr">
-        {verbs.length} verbes de ton deck · {stats.seen} carte{stats.seen > 1 ? 's' : ''} vue
+        {inDeck} verbes de ton deck · {stats.seen} carte{stats.seen > 1 ? 's' : ''} vue
         {stats.seen > 1 ? 's' : ''} · {stats.acquired} bien acquise{stats.acquired > 1 ? 's' : ''}
         {stats.due > 0 ? ` · ${stats.due} à revoir aujourd'hui` : ''}
       </p>
