@@ -5,6 +5,7 @@ import { writtenDays } from '../stats'
 import Stamp from '../components/Stamp'
 import Chevron from '../components/Chevron'
 import ConjSection from '../components/ConjSection'
+import { ExerciseFocus } from '../components/ExerciseBlock'
 import ErrorQuiz from '../components/ErrorQuiz'
 import GrammarFill from '../components/GrammarFill'
 import MixedSeries from '../components/MixedSeries'
@@ -99,6 +100,7 @@ export default function PracticePage({ settings, focus, onFocused }: Props) {
   }
 
   return (
+    <ExerciseFocus.Provider value={focus ?? null}>
     <section className="page stats practice">
       <header className="page-header">
         <h1>Exercices</h1>
@@ -117,20 +119,23 @@ export default function PracticePage({ settings, focus, onFocused }: Props) {
         </span>
         {seriesDone ? <Stamp kind="nibun" size={62} tilt={-6} /> : <Chevron dir="right" size={22} />}
       </button>
-      <GrammarFill settings={settings} />
-      <div className="block" id="ex-particle">
+      <div id="ex-point">
+        <GrammarFill settings={settings} />
+      </div>
+      <div id="ex-particle">
         <ParticleDrill entries={entries} furigana={settings.furiganaFrom} />
       </div>
-      <div className="block" id="ex-conjugation">
+      <div id="ex-conjugation">
         <ConjSection library={library} />
       </div>
-      <div className="block" id="ex-transitivity">
+      <div id="ex-transitivity">
         <TransitivityDrill entries={entries} furigana={settings.furiganaFrom} deck={deckSet} />
       </div>
       {/* « Revoir mes erreurs » est en dernier : il reste verrouillé tant qu'il y a moins de 3 erreurs corrigées. */}
-      <div className="block" id="ex-errors">
+      <div id="ex-errors">
         <ErrorQuiz entries={entries} furigana={settings.furiganaFrom} />
       </div>
     </section>
+    </ExerciseFocus.Provider>
   )
 }

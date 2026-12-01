@@ -4,7 +4,8 @@ import { Jp } from '../furigana'
 import { checkFill, dailyFill, fillPool, isDue, type FillQuestion } from '../grammarFill'
 import { recordAnswer, type QuizHistory } from '../quiz'
 import { difficultyOf, type Settings } from '../types'
-import Block, { Pill } from './Block'
+import { Pill } from './Block'
+import ExerciseBlock from './ExerciseBlock'
 
 interface Props {
   settings: Settings
@@ -131,11 +132,9 @@ export default function GrammarFill({ settings }: Props) {
     start(next)
   }
 
-  const heading = { role: 'train' as const, ja: '練', title: 'Point du jour' }
-
   if (phase === 'card') {
     return (
-      <Block {...heading}>
+      <ExerciseBlock id="point" ja="練" title="Point du jour" summary={done ? "Fait aujourd'hui" : '3 phrases à compléter'}>
         <p className="fill-lead fr">
           {done ? "Fait aujourd'hui. Encore 3 phrases ?" : '3 phrases à compléter au clavier japonais.'}
         </p>
@@ -148,13 +147,13 @@ export default function GrammarFill({ settings }: Props) {
             {done ? 'Encore 3 phrases' : 'Commencer'}
           </button>
         </div>
-      </Block>
+      </ExerciseBlock>
     )
   }
 
   if (phase === 'end') {
     return (
-      <Block {...heading}>
+      <ExerciseBlock id="point" ja="練" title="Point du jour" summary="Terminé pour aujourd'hui">
         <p className="fill-title fr">Terminé pour aujourd'hui.</p>
         {missed.length > 0 && (
           <>
@@ -182,7 +181,7 @@ export default function GrammarFill({ settings }: Props) {
             Fermer
           </button>
         </div>
-      </Block>
+      </ExerciseBlock>
     )
   }
 
@@ -190,7 +189,7 @@ export default function GrammarFill({ settings }: Props) {
   const answer = q.answers[0]
 
   return (
-    <Block {...heading}>
+    <ExerciseBlock id="point" ja="練" title="Point du jour" summary="Série ouverte">
       <div className="fill-top">
         <Pill role="write">{label}</Pill>
         <span className="fill-step fr">
@@ -272,6 +271,6 @@ export default function GrammarFill({ settings }: Props) {
         )}
       </div>
       <p className="muted fr fill-note">Kanji ou kana, les deux sont acceptés. Rien n'est noté.</p>
-    </Block>
+    </ExerciseBlock>
   )
 }

@@ -4023,6 +4023,6 @@ button.starter.format-starter {
 .plan-text small {
   color: var(--pencil);
 }
-.practice .block[id] {
+.practice [id^='ex-'] {
   scroll-margin-top: 12px;
 }

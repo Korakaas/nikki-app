@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { Jp, plainText } from '../furigana'
 import { formatById, formatOfDay } from '../formats'
+import { readFlag, writeFlag } from '../flags'
 import { situationOfDay } from '../prompts/situations'
 import type { DailyPrompt, FuriganaFrom } from '../types'
 import { wordUsed } from '../words'
@@ -30,23 +31,6 @@ interface Props {
 
 const KEY = 'nikki-format-open'
 const AIDE_KEY = 'nikki-aide-open'
-
-function readFlag(key: string, fallback: boolean): boolean {
-  try {
-    const v = localStorage.getItem(key)
-    return v === null ? fallback : v === '1'
-  } catch {
-    return fallback
-  }
-}
-
-function writeFlag(key: string, value: boolean) {
-  try {
-    localStorage.setItem(key, value ? '1' : '0')
-  } catch {
-    /* stockage indisponible : le choix ne sera pas gardé */
-  }
-}
 
 /**
  * Le format du jour (S5.4a, S5.6a) : un seul bloc pour tout ce qui aide à écrire.

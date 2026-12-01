@@ -5,7 +5,7 @@ import { buildQuiz, collectItems, hideItem, recentFromDay, recordAnswer, type Qu
 import { MIN_ERRORS } from '../plan'
 import SelfCheckCard from './SelfCheckCard'
 import type { Entry, FuriganaFrom } from '../types'
-import { BlockTitle } from './Block'
+import ExerciseBlock from './ExerciseBlock'
 
 interface Props {
   entries: Entry[]
@@ -44,23 +44,19 @@ export default function ErrorQuiz({ entries, furigana }: Props) {
     await saveQuizHistory(history.current).catch(() => undefined)
   }
 
-  const heading = <BlockTitle role="train" ja="復習">Revoir mes erreurs</BlockTitle>
-
   if (items.length < MIN_ERRORS) {
     return (
-      <>
-        {heading}
+      <ExerciseBlock id="errors" ja="復習" title="Revoir mes erreurs" summary={`Se débloque avec ${MIN_ERRORS} erreurs corrigées (${items.length} pour l'instant).`}>
         <p className="fr empty">
           Se débloque avec {MIN_ERRORS} erreurs corrigées ({items.length} pour l'instant).
         </p>
-      </>
+      </ExerciseBlock>
     )
   }
 
   if (!questions) {
     return (
-      <>
-        {heading}
+      <ExerciseBlock id="errors" ja="復習" title="Revoir mes erreurs" summary="Tes erreurs corrigées">
         <p className="fr empty">
           5 questions tirées de tes propres fautes.
         </p>
@@ -69,28 +65,26 @@ export default function ErrorQuiz({ entries, furigana }: Props) {
             Lancer
           </button>
         </div>
-      </>
+      </ExerciseBlock>
     )
   }
 
   const done = index >= questions.length
   if (done && questions.length === 0) {
     return (
-      <>
-        {heading}
+      <ExerciseBlock id="errors" ja="復習" title="Revoir mes erreurs" summary="Série ouverte">
         <p className="fr empty">Plus de question disponible pour l'instant.</p>
         <div className="actions">
           <button type="button" className="sketch" onClick={() => setQuestions(null)}>
             Fermer
           </button>
         </div>
-      </>
+      </ExerciseBlock>
     )
   }
   if (done) {
     return (
-      <>
-        {heading}
+      <ExerciseBlock id="errors" ja="復習" title="Revoir mes erreurs" summary="Série ouverte">
         <div className="quiz">
           <p className="quiz-score green-ink">
             {score} / {questions.length}
@@ -124,14 +118,13 @@ export default function ErrorQuiz({ entries, furigana }: Props) {
             </button>
           </div>
         </div>
-      </>
+      </ExerciseBlock>
     )
   }
 
   const q = questions[index]
   return (
-    <>
-      {heading}
+    <ExerciseBlock id="errors" ja="復習" title="Revoir mes erreurs" summary="Série ouverte">
       <SelfCheckCard
         key={`${index}-${q.key}`}
         item={q}
@@ -141,6 +134,6 @@ export default function ErrorQuiz({ entries, furigana }: Props) {
         onHide={() => void hide(q)}
         onNext={() => setIndex(index + 1)}
       />
-    </>
+    </ExerciseBlock>
   )
 }

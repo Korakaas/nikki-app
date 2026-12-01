@@ -1,5 +1,10 @@
 # Journal des changements
 
+## Exercices : blocs repliables (2026-12-01)
+
+- S18.22 : dans Exercices, chaque bloc (Point du jour, Particules, Conjugaison, Transitif ou intransitif, Revoir mes erreurs) se replie et se déplie en touchant son titre. Repliés la première fois, puis comme tu les as laissés sur ce téléphone. Replié, un bloc montre son titre et une ligne utile (« 3 à revoir aujourd'hui », « Série ouverte »…). Replier pendant une série ne la perd pas. « J'ai 2 minutes » reste visible en tête. Arriver depuis « À travailler cette semaine » déplie le bon bloc pour cette visite. Coût API : 0 €.
+- Données : sauvegardes inchangées (version 2) ; le choix replié / déplié n'y est pas ; la clé API n'y est toujours pas.
+
 ## Lot 13 : tes fautes de conjugaison, ら抜き, première et dernière (2026-12-01)
 
 - S9.5 « Prochaines formes » : dans Exercices → Conjugaison, le nom des formes du palier suivant, une barre de progression, « Au plus tôt dans N bonnes réponses (environ X séries) » et où tu en es sur tes dernières réponses. La barre disparaît quand tout est débloqué. La règle (15 justes sur 20) ne change pas ; la phrase dit « Il faut 20 réponses, dont 15 justes », car il faut aussi atteindre 20 réponses. Coût API : 0 €.

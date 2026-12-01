@@ -25,7 +25,10 @@ Barre du bas : Écrire, Historique, Stats, Exercices, Réglages.
   écrivais… » (voir ci-dessous), puis les entrées rangées par mois (le mois le plus récent est ouvert, les autres repliés). Chaque entrée
   montre deux lignes de texte, une pastille 添 si elle est corrigée et son nombre de caractères ; un tap l'ouvre en entier.
 - **Exercices** : tout en haut, l'encart « J'ai 2 minutes · 5 questions » (voir ci-dessous), puis des blocs avec une pastille colorée :
-  particules, conjugaison, transitif ou intransitif (trois exercices), et « Revoir mes erreurs » en dernier (verrouillé sous 3 erreurs corrigées).
+  point du jour, particules, conjugaison, transitif ou intransitif (trois exercices), et « Revoir mes erreurs » en dernier (verrouillé sous
+  3 erreurs corrigées). Chaque bloc se replie en touchant son titre : repliés la première fois, puis comme tu les as laissés (choix gardé sur
+  le téléphone, hors sauvegarde). Replié, il montre une ligne utile ; une série ouverte n'est pas perdue. Un tap depuis « À travailler cette
+  semaine » déplie le bon bloc pour cette visite (`src/components/ExerciseBlock.tsx`, `src/flags.ts`).
 - **Réglages** en quatre blocs de lignes compactes « libellé … valeur › » (un tap déplie le réglage dessous, un seul à la fois) :
   Écriture (difficulté, furigana, ordre de la correction, niveaux estimés, apparence, couleurs), Cartes Anki (paquets activés, réimporter), Claude (clé API, modèles, mode de
   correction, échanges par correction, consommation ; plié par défaut, ouvert tant qu'il n'y a pas de clé, jauge du mois toujours visible)

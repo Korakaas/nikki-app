@@ -25,9 +25,8 @@ import { listEntries, loadConj, saveConj, todayId } from '../db'
 import { formatDayFr } from '../format'
 import type { AnkiLibrary, Entry } from '../types'
 import ConjSession from './ConjSession'
-import { BlockTitle } from './Block'
+import ExerciseBlock from './ExerciseBlock'
 
-const heading = <BlockTitle role="train" ja="活用">Conjugaison</BlockTitle>
 const SERIES_SIZE = 10
 /** Fautes montrées dans le bloc avant « … et N autres ». */
 const FAULTS_SHOWN = 5
@@ -119,12 +118,11 @@ export default function ConjSection({ library }: { library: AnkiLibrary | null }
 
   if (verbs.length === 0) {
     return (
-      <>
-        {heading}
+      <ExerciseBlock id="conjugation" ja="活用" title="Conjugaison" summary="Importe ton deck Anki dans les réglages">
         <p className="fr empty">
           Aucun verbe repéré : importe ton deck Anki dans les réglages.
         </p>
-      </>
+      </ExerciseBlock>
     )
   }
 
@@ -134,15 +132,14 @@ export default function ConjSection({ library }: { library: AnkiLibrary | null }
 
   if (session) {
     return (
-      <>
-        {heading}
+      <ExerciseBlock id="conjugation" ja="活用" title="Conjugaison" summary="Série ouverte">
         <ConjSession
           key={session.items.map((i) => i.verb.ja + i.form).join()}
           items={session.items}
           onClose={() => setSession(null)}
           onAgain={() => start(session.kind)}
         />
-      </>
+      </ExerciseBlock>
     )
   }
 
@@ -158,8 +155,7 @@ export default function ConjSection({ library }: { library: AnkiLibrary | null }
   }
 
   return (
-    <>
-      {heading}
+    <ExerciseBlock id="conjugation" ja="活用" title="Conjugaison" summary={stats.due > 0 ? `${stats.due} à revoir aujourd'hui` : `${verbs.length} verbes de ton deck`}>
       <p className="fr">
         {verbs.length} verbes de ton deck · {stats.seen} carte{stats.seen > 1 ? 's' : ''} vue
         {stats.seen > 1 ? 's' : ''} · {stats.acquired} bien acquise{stats.acquired > 1 ? 's' : ''}
@@ -220,6 +216,6 @@ export default function ConjSection({ library }: { library: AnkiLibrary | null }
           </button>
         </p>
       )}
-    </>
+    </ExerciseBlock>
   )
 }

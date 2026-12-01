@@ -4,7 +4,7 @@ import { buildParticleDrill, ownParticleCount } from '../particles'
 import { hideItem, recordAnswer, type QuizHistory, type QuizQuestion } from '../quiz'
 import type { Entry, FuriganaFrom } from '../types'
 import QuizCard from './QuizCard'
-import { BlockTitle } from './Block'
+import ExerciseBlock from './ExerciseBlock'
 
 interface Props {
   entries: Entry[]
@@ -41,12 +41,9 @@ export default function ParticleDrill({ entries, furigana }: Props) {
     await saveQuizHistory(history.current).catch(() => undefined)
   }
 
-  const heading = <BlockTitle role="train" ja="助詞">Particules</BlockTitle>
-
   if (!questions) {
     return (
-      <>
-        {heading}
+      <ExerciseBlock id="particle" ja="助詞" title="Particules" summary="10 questions">
         <p className="fr empty">
           10 questions « quelle particule ? »{own > 0 ? ` (dont ${own} de tes fautes).` : '.'}
         </p>
@@ -55,14 +52,13 @@ export default function ParticleDrill({ entries, furigana }: Props) {
             Lancer
           </button>
         </div>
-      </>
+      </ExerciseBlock>
     )
   }
 
   if (index >= questions.length) {
     return (
-      <>
-        {heading}
+      <ExerciseBlock id="particle" ja="助詞" title="Particules" summary="Série ouverte">
         <div className="quiz">
           <p className="quiz-score green-ink">
             {score} / {questions.length}
@@ -89,14 +85,13 @@ export default function ParticleDrill({ entries, furigana }: Props) {
             </button>
           </div>
         </div>
-      </>
+      </ExerciseBlock>
     )
   }
 
   const q = questions[index]
   return (
-    <>
-      {heading}
+    <ExerciseBlock id="particle" ja="助詞" title="Particules" summary="Série ouverte">
       <QuizCard
         key={`${index}-${q.item.key}`}
         question={q}
@@ -108,6 +103,6 @@ export default function ParticleDrill({ entries, furigana }: Props) {
         nextLabel={index + 1 >= questions.length ? 'Voir le résultat' : 'Suivante'}
         onNext={() => setIndex(index + 1)}
       />
-    </>
+    </ExerciseBlock>
   )
 }
