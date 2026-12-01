@@ -54,24 +54,31 @@ interface Candidate {
   text: string
 }
 
-function candidatesOf(verbs: Verb[]): Candidate[] {
-  const out: Candidate[] = []
+/** Toutes les formes du deck, rangées par première lettre : on ne cherche que celles qui peuvent se trouver là. */
+type Candidates = Map<string, Candidate[]>
+
+function candidatesOf(verbs: Verb[]): Candidates {
+  const out: Candidates = new Map()
   for (const verb of verbs) {
     // L'ordre des formes compte : 食べられる est noté « potentiel » plutôt que « passif ».
     for (const { id } of FORMS) {
       const c = conjugate(verb, id)
       if (!c) continue
-      for (const text of new Set([c.ja, c.reading, ...c.alternatives])) out.push({ verb, form: id, text })
+      for (const text of new Set([c.ja, c.reading, ...c.alternatives])) {
+        const same = out.get(text[0])
+        if (same) same.push({ verb, form: id, text })
+        else out.set(text[0], [{ verb, form: id, text }])
+      }
     }
   }
   return out
 }
 
 /** Les formes de verbes du deck que cette correction a rétablies. */
-function matchesIn(original: string, corrected: string, candidates: Candidate[]): Match[] {
+function matchesIn(original: string, corrected: string, candidates: Candidates): Match[] {
   const [from, to] = changedRange(original, corrected)
   const found: Match[] = []
-  for (const { verb, form, text } of candidates) {
+  for (const { verb, form, text } of [...new Set(corrected)].flatMap((c) => candidates.get(c) ?? [])) {
     // Une forme déjà écrite telle quelle n'était pas la faute.
     if (original.includes(text)) continue
     for (let start = corrected.indexOf(text); start >= 0; start = corrected.indexOf(text, start + 1)) {
