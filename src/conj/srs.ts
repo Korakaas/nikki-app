@@ -27,8 +27,10 @@ export const EMPTY_CONJ: ConjState = { cards: {}, stage: 1, recent: [], hidden: 
 /** Jours avant la prochaine révision, selon la boîte atteinte. */
 export const INTERVALS = [0, 1, 3, 7, 14, 30]
 export const ACQUIRED_BOX = 4
-const UNLOCK_WINDOW = 20
+export const UNLOCK_WINDOW = 20
 const UNLOCK_RATE = 0.75
+/** Bonnes réponses qu'il faut parmi les dernières (15 sur 20). */
+export const UNLOCK_RIGHT = Math.ceil(UNLOCK_WINDOW * UNLOCK_RATE)
 
 export const GROUP_FORM = 'group'
 export type CardForm = FormId | typeof GROUP_FORM
@@ -117,9 +119,40 @@ export function answerCard(
 
 /** Passe au palier suivant quand les 20 dernières réponses sont justes à 75 % ou plus. */
 export function unlockIfReady(state: ConjState): ConjState {
-  if (state.stage >= MAX_STAGE || state.recent.length < UNLOCK_WINDOW) return state
-  const rate = state.recent.filter(Boolean).length / state.recent.length
-  return rate >= UNLOCK_RATE ? { ...state, stage: state.stage + 1, recent: [] } : state
+  if (state.stage >= MAX_STAGE || !isReady(state.recent)) return state
+  return { ...state, stage: state.stage + 1, recent: [] }
+}
+
+function isReady(recent: boolean[]): boolean {
+  return recent.length >= UNLOCK_WINDOW && recent.filter(Boolean).length / recent.length >= UNLOCK_RATE
+}
+
+export interface UnlockProgress {
+  /** Formes du palier suivant. */
+  forms: FormId[]
+  /** Bonnes réponses à la suite qui débloqueraient ce palier (« au plus tôt »). */
+  needed: number
+  /** Réponses justes parmi les dernières réponses comptées, et leur nombre. */
+  right: number
+  answered: number
+}
+
+/** Où en est le déblocage du palier suivant (S9.5), ou `null` quand tout est débloqué. */
+export function unlockProgress(state: ConjState): UnlockProgress | null {
+  if (state.stage >= MAX_STAGE) return null
+  // On rejoue la règle en n'ajoutant que des bonnes réponses : le nombre annoncé ne peut pas s'en écarter.
+  let recent = state.recent
+  let needed = 0
+  do {
+    recent = [...recent, true].slice(-UNLOCK_WINDOW)
+    needed++
+  } while (!isReady(recent))
+  return {
+    forms: FORMS.filter((f) => f.stage === state.stage + 1).map((f) => f.id),
+    needed,
+    right: state.recent.filter(Boolean).length,
+    answered: state.recent.length,
+  }
 }
 
 export function unlockAll(state: ConjState): ConjState {

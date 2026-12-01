@@ -1,16 +1,20 @@
 import { useEffect, useMemo, useState } from 'react'
 import { deckVerbs } from '../conj/verbs'
-import { FORMS } from '../conj/engine'
+import { FORMS, type FormId } from '../conj/engine'
 import {
   buildSession,
   conjStats,
   restoreVerbs,
   unlockAll,
   unlockedForms,
+  unlockProgress,
   dueItems,
   EMPTY_CONJ,
+  UNLOCK_RIGHT,
+  UNLOCK_WINDOW,
   type ConjState,
   type SessionItem,
+  type UnlockProgress,
 } from '../conj/srs'
 import { loadConj, saveConj, todayId } from '../db'
 import type { AnkiLibrary } from '../types'
@@ -18,6 +22,44 @@ import ConjSession from './ConjSession'
 import { BlockTitle } from './Block'
 
 const heading = <BlockTitle role="train" ja="活用">Conjugaison</BlockTitle>
+const SERIES_SIZE = 10
+
+const formNames = (ids: FormId[]) => ids.map((id) => FORMS.find((f) => f.id === id)!.ja).join('、')
+
+const s = (n: number) => (n > 1 ? 's' : '')
+
+/** Les formes du palier suivant, et le chemin qui reste (S9.5). Rien n'est présenté comme un échec. */
+function NextForms({ progress }: { progress: UnlockProgress }) {
+  const { forms, needed, right, answered } = progress
+  const done = UNLOCK_WINDOW - needed
+  const series = Math.ceil(needed / SERIES_SIZE)
+  return (
+    <>
+      <h3 className="sub fr">Prochaines formes</h3>
+      <p lang="ja">{formNames(forms)}</p>
+      <div
+        className="progress"
+        role="progressbar"
+        aria-label="Avancée vers les prochaines formes"
+        aria-valuemin={0}
+        aria-valuemax={UNLOCK_WINDOW}
+        aria-valuenow={done}
+      >
+        <span style={{ width: `${(done / UNLOCK_WINDOW) * 100}%` }} />
+      </div>
+      <p className="fr">
+        Au plus tôt dans {needed} bonne{s(needed)} réponse{s(needed)} (environ {series} série{s(series)}).
+      </p>
+      <p className="fr empty">
+        {answered === 0
+          ? `Il faut ${UNLOCK_RIGHT} réponses justes sur ${UNLOCK_WINDOW}.`
+          : `${right} juste${s(right)} sur ${
+              answered === 1 ? 'ta dernière réponse' : `tes ${answered} dernières réponses`
+            }. Il en faut ${UNLOCK_RIGHT} sur ${UNLOCK_WINDOW}.`}
+      </p>
+    </>
+  )
+}
 
 /** Entraînement à la conjugaison, avec les verbes de ton deck Anki. */
 export default function ConjSection({ library }: { library: AnkiLibrary | null }) {
@@ -46,7 +88,7 @@ export default function ConjSection({ library }: { library: AnkiLibrary | null }
   }
 
   function start(kind: 'form' | 'group') {
-    setSession({ kind, items: buildSession(state!, verbs, today, kind, 10) })
+    setSession({ kind, items: buildSession(state!, verbs, today, kind, SERIES_SIZE) })
   }
 
   if (session) {
@@ -67,7 +109,7 @@ export default function ConjSection({ library }: { library: AnkiLibrary | null }
   const dueForm = dueItems(state, verbs, today, 'form').length
   const dueGroup = dueItems(state, verbs, today, 'group').length
   const unlocked = new Set(unlockedForms(state))
-  const next = FORMS.filter((f) => !unlocked.has(f.id))
+  const progress = unlockProgress(state)
 
   async function update(next: ConjState) {
     setState(next)
@@ -84,9 +126,9 @@ export default function ConjSection({ library }: { library: AnkiLibrary | null }
       </p>
       <p className="fr empty">
         Formes débloquées :{' '}
-        <span lang="ja">{FORMS.filter((f) => unlocked.has(f.id)).map((f) => f.ja).join('、')}</span>
-        {next.length > 0 && ' (les suivantes arrivent quand tu réussis 75 % de 20 réponses).'}
+        <span lang="ja">{formNames(FORMS.filter((f) => unlocked.has(f.id)).map((f) => f.id))}</span>.
       </p>
+      {progress && <NextForms progress={progress} />}
       <div className="actions">
         <button type="button" className="sketch primary" onClick={() => start('form')}>
           Mets-le à la forme…{dueForm > 0 ? ` (${dueForm})` : ''}
@@ -95,7 +137,7 @@ export default function ConjSection({ library }: { library: AnkiLibrary | null }
           Quel groupe ?{dueGroup > 0 ? ` (${dueGroup})` : ''}
         </button>
       </div>
-      {next.length > 0 && (
+      {progress && (
         <p className="fr quiz-hide">
           <button type="button" className="link" onClick={() => void update(unlockAll(state))}>
             Tout débloquer maintenant
