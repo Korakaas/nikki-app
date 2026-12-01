@@ -109,11 +109,11 @@ export default function SelfCheckCard({ item, furigana, onAnswer, onNext, captio
           )}
           {had === null ? (
             <div className="actions quiz-actions" lang="fr">
-              <button type="button" className="sketch" onClick={() => judge(true)}>
-                Je l'avais
-              </button>
               <button type="button" className="sketch" onClick={() => judge(false)}>
                 Pas encore
+              </button>
+              <button type="button" className="sketch" onClick={() => judge(true)}>
+                Je l'avais
               </button>
             </div>
           ) : (

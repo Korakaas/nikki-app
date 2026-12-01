@@ -1,5 +1,9 @@
 # Journal des changements
 
+## Lot 11 : ordre des boutons (2026-12-01)
+
+- S6.5 : « Pas encore » passe à gauche et « Je l'avais » à droite. Rien d'autre ne change. Coût API : 0 €.
+
 ## Lot 11 : taper sa correction (2026-12-01)
 
 - S6.6 « Un champ pour taper ma réponse » : sous la phrase, un champ facultatif pour réécrire le passage souligné. Après « Voir la correction », ta réponse s'affiche ; identique (kanji ou kana, ponctuation et espaces ignorés) : « Exactement ça ! ». Sinon aucun message d'échec, et tu te notes toujours toi-même. La réponse tapée n'est pas enregistrée. Coût API : 0 €.
