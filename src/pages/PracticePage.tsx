@@ -10,14 +10,18 @@ import GrammarFill from '../components/GrammarFill'
 import MixedSeries from '../components/MixedSeries'
 import ParticleDrill from '../components/ParticleDrill'
 import TransitivityDrill from '../components/TransitivityDrill'
+import type { Exercise } from '../plan'
 import type { AnkiLibrary, Entry, Settings } from '../types'
 
 /** Onglet Exercices : « J'ai 2 minutes » en tête, puis quiz d'erreurs, particules, conjugaison et transitivité (avant dans Stats). */
 interface Props {
   settings: Settings
+  /** Exercice à amener en haut de l'écran en arrivant. */
+  focus?: Exercise | null
+  onFocused?: () => void
 }
 
-export default function PracticePage({ settings }: Props) {
+export default function PracticePage({ settings, focus, onFocused }: Props) {
   const [mixed, setMixed] = useState(false)
   const [entries, setEntries] = useState<Entry[] | null>(null)
   const [library, setLibrary] = useState<AnkiLibrary | null>(null)
@@ -37,6 +41,30 @@ export default function PracticePage({ settings }: Props) {
       .catch(() => setLibrary(null))
     refreshSeriesDone()
   }, [refreshSeriesDone])
+
+  const ready = entries !== null
+  useEffect(() => {
+    if (!ready || !focus) return
+    const target = document.getElementById(`ex-${focus}`)
+    const page = target?.closest('.page')
+    if (!target || !page) return
+    const show = () => target.scrollIntoView({ block: 'start' })
+    show()
+    // Les blocs du dessus se remplissent après coup : on reste sur l'exercice tant qu'on ne touche à rien.
+    const observer = new ResizeObserver(show)
+    observer.observe(page)
+    const stop = () => {
+      observer.disconnect()
+      onFocused?.()
+    }
+    const timer = window.setTimeout(stop, 1500)
+    window.addEventListener('pointerdown', stop, { once: true })
+    return () => {
+      observer.disconnect()
+      window.clearTimeout(timer)
+      window.removeEventListener('pointerdown', stop)
+    }
+  }, [ready, focus, onFocused])
 
   if (!entries) return null
 
@@ -90,17 +118,17 @@ export default function PracticePage({ settings }: Props) {
         {seriesDone ? <Stamp kind="nibun" size={62} tilt={-6} /> : <Chevron dir="right" size={22} />}
       </button>
       <GrammarFill settings={settings} />
-      <div className="block">
+      <div className="block" id="ex-particle">
         <ParticleDrill entries={entries} furigana={settings.furiganaFrom} />
       </div>
-      <div className="block">
+      <div className="block" id="ex-conjugation">
         <ConjSection library={library} />
       </div>
-      <div className="block">
+      <div className="block" id="ex-transitivity">
         <TransitivityDrill entries={entries} furigana={settings.furiganaFrom} deck={deckSet} />
       </div>
       {/* « Revoir mes erreurs » est en dernier : il reste verrouillé tant qu'il y a moins de 3 erreurs corrigées. */}
-      <div className="block">
+      <div className="block" id="ex-errors">
         <ErrorQuiz entries={entries} furigana={settings.furiganaFrom} />
       </div>
     </section>

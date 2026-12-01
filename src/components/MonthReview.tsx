@@ -1,8 +1,8 @@
 import { useState } from 'react'
-import { monthReview, previousMonth } from '../stats'
+import { monthReview } from '../stats'
 import type { Entry } from '../types'
 import Block from './Block'
-import Chevron from './Chevron'
+import MonthNav from './MonthNav'
 
 const KIND_FR: Record<string, string> = {
   particule: 'Particules',
@@ -14,11 +14,6 @@ const KIND_FR: Record<string, string> = {
   naturel: 'Naturel',
 }
 
-function label(month: string): string {
-  const [y, m] = month.split('-').map(Number)
-  return new Date(y, m - 1, 1).toLocaleDateString('fr-FR', { month: 'long', year: 'numeric' })
-}
-
 const fmt = (n: number | null) => (n === null ? '–' : n.toFixed(1).replace('.', ','))
 
 /** Compare le mois choisi au mois d'avant : tout se calcule sur le téléphone, sans appel à l'API. */
@@ -28,8 +23,6 @@ export default function MonthReview({ entries, today }: { entries: Entry[]; toda
   const [month, setMonth] = useState(current)
   const data = monthReview(entries, month)
   const hasPrev = data.prev.days > 0
-  const older = previousMonth(month) >= first
-  const newer = month < current
 
   /** Flèche de variation en carte : verte si c'est dans le bon sens, jamais rouge (rien de punitif). */
   const arrow = (now: number | null, was: number | null, lowerIsBetter: boolean) => {
@@ -46,25 +39,7 @@ export default function MonthReview({ entries, today }: { entries: Entry[]; toda
 
   return (
     <Block role="write" ja="月" title="Bilan du mois" className="stat-block month-block">
-      <div className="month-nav">
-        <button type="button" className="month-arrow" aria-label="Mois précédent" disabled={!older} onClick={() => setMonth(previousMonth(month))}>
-          <Chevron dir="left" size={20} />
-        </button>
-        <strong className="fr month-name">{label(month)}</strong>
-        <button
-          type="button"
-          className="month-arrow"
-          aria-label="Mois suivant"
-          disabled={!newer}
-          onClick={() => {
-            const [y, m] = month.split('-').map(Number)
-            const d = new Date(y, m, 1)
-            setMonth(`${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`)
-          }}
-        >
-          <Chevron dir="right" size={20} />
-        </button>
-      </div>
+      <MonthNav month={month} first={first} last={current} onChange={setMonth} />
 
       {data.days === 0 ? (
         <p className="fr empty">Aucune entrée ce mois-ci.</p>

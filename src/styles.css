@@ -3949,3 +3949,71 @@ button.starter.format-starter {
   font-size: 0.95rem;
   color: var(--pencil);
 }
+
+/* Formats du mois (S5.4c) */
+.format-bars {
+  margin: 4px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.format-bars li {
+  display: grid;
+  grid-template-columns: 10em 1fr 2em;
+  align-items: center;
+  gap: 8px;
+  margin: 8px 0;
+}
+.format-track {
+  height: 12px;
+}
+.format-bar {
+  display: block;
+  height: 100%;
+  min-width: 6px;
+  border-radius: 6px;
+  background: var(--w-ink);
+  opacity: 0.55;
+}
+.format-bars .bar-count {
+  text-align: right;
+}
+
+/* À travailler cette semaine (S12.2) */
+.plan-list {
+  margin: 8px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.plan-list li + li {
+  margin-top: 10px;
+}
+.plan-card {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 64px;
+  padding: 10px 14px;
+  text-align: left;
+  font: inherit;
+  color: var(--ink);
+  background: transparent;
+  border: 1.5px solid var(--pencil);
+  border-radius: 12px 6px 12px 6px;
+}
+.plan-text {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.plan-example {
+  overflow-wrap: anywhere;
+}
+.plan-text small {
+  color: var(--pencil);
+}
+.practice .block[id] {
+  scroll-margin-top: 12px;
+}

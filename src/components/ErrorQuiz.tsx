@@ -2,6 +2,7 @@ import { useRef, useState } from 'react'
 import { loadQuizHistory, saveQuizHistory, todayId } from '../db'
 import { Jp } from '../furigana'
 import { buildQuiz, collectItems, hideItem, recentFromDay, recordAnswer, type QuizHistory, type QuizItem } from '../quiz'
+import { MIN_ERRORS } from '../plan'
 import SelfCheckCard from './SelfCheckCard'
 import type { Entry, FuriganaFrom } from '../types'
 import { BlockTitle } from './Block'
@@ -11,7 +12,6 @@ interface Props {
   furigana: FuriganaFrom
 }
 
-const MIN_ITEMS = 3
 
 /** Mini-quiz : on te montre ta phrase fautive, tu la corriges de tête. */
 export default function ErrorQuiz({ entries, furigana }: Props) {
@@ -46,12 +46,12 @@ export default function ErrorQuiz({ entries, furigana }: Props) {
 
   const heading = <BlockTitle role="train" ja="復習">Revoir mes erreurs</BlockTitle>
 
-  if (items.length < MIN_ITEMS) {
+  if (items.length < MIN_ERRORS) {
     return (
       <>
         {heading}
         <p className="fr empty">
-          Se débloque avec {MIN_ITEMS} erreurs corrigées ({items.length} pour l'instant).
+          Se débloque avec {MIN_ERRORS} erreurs corrigées ({items.length} pour l'instant).
         </p>
       </>
     )

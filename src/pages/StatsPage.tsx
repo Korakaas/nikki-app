@@ -19,7 +19,10 @@ import {
   writtenDays,
 } from '../stats'
 import Block from '../components/Block'
+import FormatMonth from '../components/FormatMonth'
 import MonthReview from '../components/MonthReview'
+import WeeklyPlan from '../components/WeeklyPlan'
+import type { Exercise } from '../plan'
 import ReviewSection from '../components/ReviewSection'
 import type { AnkiLibrary, Entry, Settings } from '../types'
 
@@ -62,7 +65,13 @@ function readTab(): StatsTab {
   }
 }
 
-export default function StatsPage({ settings }: { settings: Settings }) {
+interface Props {
+  settings: Settings
+  /** Ouvre un exercice dans l'onglet Exercices (plan d'action de la semaine). */
+  onOpenExercise: (exercise: Exercise) => void
+}
+
+export default function StatsPage({ settings, onOpenExercise }: Props) {
   const [entries, setEntries] = useState<Entry[] | null>(null)
   const [library, setLibrary] = useState<AnkiLibrary | null>(null)
   const [tab, setTab] = useState<StatsTab>(readTab)
@@ -193,6 +202,13 @@ export default function StatsPage({ settings }: { settings: Settings }) {
           achievements ? <AchievementsView achievements={achievements} /> : null
         ) : tab === 'reviews' ? (
           <>
+            <WeeklyPlan
+              entries={entries}
+              library={library}
+              furigana={settings.furiganaFrom}
+              today={today}
+              onOpen={onOpenExercise}
+            />
             <ReviewSection entries={entries} library={library} settings={settings} today={today} />
             <MonthReview entries={entries} today={today} />
           </>
@@ -232,6 +248,8 @@ export default function StatsPage({ settings }: { settings: Settings }) {
                 ))}
               </ul>
             </Block>
+
+            <FormatMonth entries={entries} today={today} />
 
             <Block role="fix" ja="誤" title="Erreurs par type" className="stat-block" tail={helpBtn('errors')}>
               {helpText('errors')}

@@ -10,9 +10,9 @@ furigana filtrés selon un seuil de niveau).
 Barre du bas : Écrire, Historique, Stats, Exercices, Réglages.
 
 - **Stats** a trois onglets en haut de l'écran (Progrès, Bilans, Succès ; le dernier ouvert est mémorisé), chaque section est un bloc :
-  - **Progrès** : « Jours écrits » (jours, jours de suite, 文字, fautes pour 100 文字, mots utilisés), « Mois par mois », « Erreurs par type »
+  - **Progrès** : « Jours écrits » (jours, jours de suite, 文字, fautes pour 100 文字, mots utilisés), « Mois par mois », « Formats du mois », « Erreurs par type »
     (avec les fautes semaine par semaine), puis « Mots du jour » et « Grammaire » repliés. Le « ? » de chaque bloc explique le calcul en une phrase.
-  - **Bilans** : le bilan de la semaine, replié (titre, période, et deux liens discrets « Refaire le bilan » et « Copier pour Claude » ; déplié, il
+  - **Bilans** : « À travailler cette semaine » en tête (voir ci-dessous), puis le bilan de la semaine, replié (titre, période, et deux liens discrets « Refaire le bilan » et « Copier pour Claude » ; déplié, il
     commence par ce qui progresse, puis ce qui revient, puis le point à viser), puis le bilan du mois : quatre cartes de chiffres (jours écrits,
     caractères par entrée, fautes pour 100 caractères, mots du jour) comparées au mois d'avant, les fautes par type en barres (ce mois-ci / avant) et
     trois listes (réussis pour la première fois, à revoir puis réussis, encore à revoir). Une flèche de progrès est verte ; une baisse reste grise, jamais rouge.
@@ -25,7 +25,7 @@ Barre du bas : Écrire, Historique, Stats, Exercices, Réglages.
   écrivais… » (voir ci-dessous), puis les entrées rangées par mois (le mois le plus récent est ouvert, les autres repliés). Chaque entrée
   montre deux lignes de texte, une pastille 添 si elle est corrigée et son nombre de caractères ; un tap l'ouvre en entier.
 - **Exercices** : tout en haut, l'encart « J'ai 2 minutes · 5 questions » (voir ci-dessous), puis des blocs avec une pastille colorée :
-  particules, conjugaison, transitif ou intransitif, et « Revoir mes erreurs » en dernier (verrouillé sous 3 erreurs corrigées).
+  particules, conjugaison, transitif ou intransitif (trois exercices), et « Revoir mes erreurs » en dernier (verrouillé sous 3 erreurs corrigées).
 - **Réglages** en quatre blocs de lignes compactes « libellé … valeur › » (un tap déplie le réglage dessous, un seul à la fois) :
   Écriture (difficulté, furigana, ordre de la correction, niveaux estimés, apparence, couleurs), Cartes Anki (paquets activés, réimporter), Claude (clé API, modèles, mode de
   correction, échanges par correction, consommation ; plié par défaut, ouvert tant qu'il n'y a pas de clé, jauge du mois toujours visible)
@@ -177,6 +177,14 @@ L'écran Écrire montre les sept derniers jours en ronds (plein = une entrée é
 
 L'onglet Stats (`src/pages/StatsPage.tsx`) résume l'écriture (jours, série, caractères), les caractères par mois, les erreurs par type avec leur évolution semaine par semaine (fautes pour 100 caractères, jours écrits), les mots du jour employés, et la grammaire bien placée ou à revoir. Tout est calculé sur le téléphone à partir des entrées et des corrections.
 
+### Formats du mois (S5.4c)
+
+Dans Stats → Progrès, sous « Mois par mois » : le nombre d'entrées du mois pour chaque format utilisé, le plus fréquent d'abord. Un format pas utilisé n'apparaît pas ; une entrée sans format compte en « Journal libre ». Les flèches remontent jusqu'au mois de la première entrée. Aucun appel à l'API (`formatStats` dans `src/stats.ts`).
+
+### À travailler cette semaine (S12.2)
+
+En tête de Stats → Bilans : trois pistes au plus, tirées des corrections des 7 derniers jours, une par exercice, la plus fréquente d'abord, chacune avec ta phrase la plus récente et sa correction. Une paire transitif / intransitif confondue mène à cet exercice, une faute de particule aux particules, une faute de conjugaison à la conjugaison (seulement si un deck donne des verbes), le reste à « Revoir mes erreurs » (dès 3 fautes corrigées). Un tap ouvre l'onglet Exercices sur le bon bloc, sans lancer la série. Les fautes retirées ne comptent pas. Calculé sur le téléphone, sans appel à l'API (`src/plan.ts`).
+
 ### Bilan de la semaine
 
 Dans l'onglet Stats, « Faire le bilan » envoie à Claude les entrées des 7 derniers jours (texte, erreurs relevées, comparaison avec les trois semaines d'avant) et rend : un résumé, les erreurs qui reviennent, ce qui progresse, et un point de grammaire à viser (`src/review.ts`). Les bilans sont gardés sur le téléphone (les 12 derniers). Le point visé devient la première idée du jour pendant 3 jours, ou jusqu’à ce qu’il ait été bien employé une fois.
@@ -187,7 +195,7 @@ Dans Exercices : 5 questions tirées des erreurs corrigées. Ta phrase s'affiche
 
 ### Exercices de particules
 
-Dans Stats : 10 questions « quelle particule ? ». Les fautes de particule corrigées dans tes entrées passent en premier (`src/particles.ts` repère la particule changée par la correction) ; le reste vient d'une liste d'une trentaine de verbes à particule fixe (`会う → に`, `緊張する → に`…), à compléter dans ce même fichier. Les réponses alimentent le même historique que le quiz.
+Dans Exercices : 10 questions « quelle particule ? ». Les fautes de particule corrigées dans tes entrées passent en premier (`src/particles.ts` repère la particule changée par la correction) ; le reste vient d'une liste d'une trentaine de verbes à particule fixe (`会う → に`, `緊張する → に`…), à compléter dans ce même fichier. Les réponses alimentent le même historique que le quiz.
 
 ### Retirer une question
 
@@ -287,12 +295,13 @@ Entraînement à la conjugaison, sans appel à l'API : tout se calcule sur le t�
 
 ### Transitif / intransitif (自動詞・他動詞)
 
-Dans Stats, 78 paires de verbes (開く / 開ける, 止まる / 止める…) rédigées à la main (`src/transitivity.ts`), sans appel à l'API.
+Dans Exercices, 78 paires de verbes (開く / 開ける, 止まる / 止める…) rédigées à la main (`src/transitivity.ts`), sans appel à l'API.
 
 - **Écrire le verbe** : une phrase japonaise avec un blanc (`ドアが＿＿＿。`) et sa traduction ; tu tapes le verbe, en kanji ou en kana. « Indice » montre les deux verbes de la paire (la réponse juste compte alors comme à revoir). Après la réponse : la bonne forme et la règle (が + verbe qui se produit seul, を + verbe où quelqu'un agit).
 - **Choisir le verbe** : mêmes phrases, deux verbes au choix, et « transitif ou intransitif ? » pour un verbe seul.
+- **ている / てある** (S8.2) : 10 questions à 4 choix. La situation est annoncée : action en train de se faire (を + transitif + ている), état qu'on constate (が + intransitif + ている) ou état préparé exprès (が + transitif + てある). Seules les phrases naturelles sont proposées, choisies à la main paire par paire (`src/teiru.ts`) : 69 paires sur 78 (écartées : 見つかる, 増える, 伝わる, 助かる, 逃げる, 生まれる, 見える, 聞こえる, 受かる). Jusqu'à 4 questions ratées reviennent en premier.
 - **Lien avec tes fautes** : les corrections passées sont lues pour repérer les verbes de ces paires (formes ない, た, て, ば, ます, たい, volitif). Si tu as employé l'autre verbe de la paire, ou si une particule a été corrigée dans une phrase avec un de ces verbes, la paire revient plus souvent (×4 ou ×2) et la liste des confusions s'affiche dans la section. En mode écrit, jusqu'à 3 de tes propres phrases corrigées reviennent en priorité : ta phrase avec un blanc, tu réécris le passage corrigé.
-- Les paires dont un verbe est dans ton deck reviennent un peu plus souvent ; les ratés en premier ; « Retirer cette question » écarte une question. Résultats dans l'historique du quiz (clés `t|…` et `tw|…`, donc dans la sauvegarde). Un dépliant « Voir toutes les paires » sert d'aide-mémoire.
+- Les paires dont un verbe est dans ton deck reviennent un peu plus souvent ; les ratés en premier ; « Retirer cette question » écarte une question. Résultats dans l'historique du quiz (clés `t|…`, `tw|…` et `ta|…`, donc dans la sauvegarde). Un dépliant « Voir toutes les paires » sert d'aide-mémoire.
 
 ### Photos et autocollants
 

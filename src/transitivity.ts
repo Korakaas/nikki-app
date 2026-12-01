@@ -126,14 +126,14 @@ export function label(ja: string, reading: string): string {
 }
 
 /** Balisage furigana {漢字|かんじ}送り仮名 pour l'affichage de la bonne réponse. */
-function ruby(ja: string, reading: string): string {
+export function ruby(ja: string, reading: string): string {
   const okuri = ja.match(/[぀-ゟ]+$/)?.[0] ?? ''
   const stem = ja.slice(0, ja.length - okuri.length)
   if (!stem || !HAS_KANJI.test(stem) || !reading.endsWith(okuri)) return ja
   return `{${stem}|${reading.slice(0, reading.length - okuri.length)}}${okuri}`
 }
 
-function shuffle<T>(list: T[], rand: () => number): T[] {
+export function shuffle<T>(list: T[], rand: () => number): T[] {
   const a = [...list]
   for (let i = a.length - 1; i > 0; i--) {
     const j = Math.floor(rand() * (i + 1))
@@ -142,7 +142,7 @@ function shuffle<T>(list: T[], rand: () => number): T[] {
   return a
 }
 
-function weightFrom(base: number, key: string, history: QuizHistory, now: number): number {
+export function weightFrom(base: number, key: string, history: QuizHistory, now: number): number {
   const h = history[key]
   if (!h) return base * 2
   if (now - h.last < DAY * 0.8 && h.right >= h.wrong) return base * 0.05

@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, type ReactNode } from 'react'
 import { Jp } from '../furigana'
 import type { QuizQuestion } from '../quiz'
 import type { FuriganaFrom } from '../types'
@@ -26,7 +26,11 @@ interface Props {
   /** Écarte cette question pour de bon ; sans lui, pas de lien. */
   onHide?: () => void
   /** Consigne ; par défaut « Quelle est la bonne forme ? ». */
-  prompt?: string
+  prompt?: ReactNode
+  /** Ajoute la sorte de faute après la ligne du dessus (oui par défaut). */
+  showKind?: boolean
+  /** Texte du lien qui écarte la question. */
+  hideLabel?: string
 }
 
 /** Une question « quelle est la bonne forme ? » tirée d'une de tes fautes. */
@@ -39,6 +43,8 @@ export default function QuizCard({
   caption,
   onHide,
   prompt = 'Quelle est la bonne forme ?',
+  showKind = true,
+  hideLabel = "Retirer cette question (ce n'était pas une vraie erreur)",
 }: Props) {
   const [picked, setPicked] = useState<string | null>(null)
   const good = picked === q.item.correctPlain
@@ -52,8 +58,7 @@ export default function QuizCard({
   return (
     <div className="quiz">
       <p className="fr quiz-count">
-        {caption ? `${caption} · ` : ''}
-        {KIND_FR[q.item.kind] ?? q.item.kind}
+        {[caption, showKind ? (KIND_FR[q.item.kind] ?? q.item.kind) : ''].filter(Boolean).join(' · ')}
       </p>
       <p className="quiz-prompt fr">{prompt}</p>
       <p className="quiz-sentence" lang="ja">
@@ -86,7 +91,7 @@ export default function QuizCard({
       {onHide && (
         <p className="fr quiz-hide">
           <button type="button" className="link" onClick={onHide}>
-            Retirer cette question (ce n'était pas une vraie erreur)
+            {hideLabel}
           </button>
         </p>
       )}

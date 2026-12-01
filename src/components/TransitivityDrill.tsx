@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { loadQuizHistory, saveQuizHistory } from '../db'
 import { Jp } from '../furigana'
 import { hideItem, recordAnswer, type QuizHistory, type QuizQuestion } from '../quiz'
+import { buildTeiruDrill, SITUATION_FR, type Situation } from '../teiru'
 import {
   buildTransitivityDrill,
   buildWrittenDrill,
@@ -14,6 +15,8 @@ import {
 import type { Entry, FuriganaFrom } from '../types'
 import QuizCard from './QuizCard'
 import { BlockTitle } from './Block'
+
+type Mode = 'choice' | 'written' | 'teiru'
 
 interface Props {
   entries: Entry[]
@@ -215,9 +218,9 @@ function WrittenSeries({
   )
 }
 
-/** Exercices sur les paires 自動詞 / 他動詞 : en écrivant le verbe, ou en choisissant. */
+/** Exercices sur les paires 自動詞 / 他動詞 : en écrivant le verbe, en choisissant, ou avec ている / てある. */
 export default function TransitivityDrill({ entries, furigana, deck }: Props) {
-  const [mode, setMode] = useState<'choice' | 'written' | null>(null)
+  const [mode, setMode] = useState<Mode | null>(null)
   const [questions, setQuestions] = useState<QuizQuestion[] | null>(null)
   const [written, setWritten] = useState<WrittenQuestion[] | null>(null)
   const [index, setIndex] = useState(0)
@@ -239,13 +242,14 @@ export default function TransitivityDrill({ entries, furigana, deck }: Props) {
     return [...map.values()].sort((a, b) => b.count - a.count).slice(0, 5)
   }, [links])
 
-  async function start(m: 'choice' | 'written') {
+  async function start(m: Mode) {
     history.current = await loadQuizHistory().catch(() => ({}))
     setMode(m)
     setIndex(0)
     setScore(0)
     setMissed([])
     if (m === 'written') setWritten(buildWrittenDrill(history.current, deck, links, entries, 10))
+    else if (m === 'teiru') setQuestions(buildTeiruDrill(history.current, deck, links, 10))
     else setQuestions(buildTransitivityDrill(history.current, deck, links, 10))
   }
 
@@ -306,6 +310,9 @@ export default function TransitivityDrill({ entries, furigana, deck }: Props) {
           <button type="button" className="sketch" onClick={() => void start('choice')}>
             Choisir le verbe
           </button>
+          <button type="button" className="sketch" lang="ja" onClick={() => void start('teiru')}>
+            ている / てある
+          </button>
         </div>
         <details className="pair-list">
           <summary className="fr">Astuce et liste des paires</summary>
@@ -354,7 +361,7 @@ export default function TransitivityDrill({ entries, furigana, deck }: Props) {
             </>
           )}
           <div className="actions quiz-actions">
-            <button type="button" className="sketch primary" onClick={() => void start('choice')}>
+            <button type="button" className="sketch primary" onClick={() => void start(mode)}>
               Encore 10 questions
             </button>
             <button type="button" className="sketch" onClick={close}>
@@ -368,6 +375,7 @@ export default function TransitivityDrill({ entries, furigana, deck }: Props) {
 
   const q = questions[index]
   const classify = q.item.key.endsWith('|c')
+  const situation = mode === 'teiru' ? SITUATION_FR[q.item.key.split('|')[2] as Situation] : null
   return (
     <>
       {heading}
@@ -375,7 +383,19 @@ export default function TransitivityDrill({ entries, furigana, deck }: Props) {
         key={`${index}-${q.item.key}`}
         question={q}
         furigana={furigana}
-        prompt={classify ? 'Transitif ou intransitif ?' : 'Quel verbe ?'}
+        prompt={
+          situation ? (
+            <>
+              <strong>{situation[0]}</strong> · {situation[1]}
+            </>
+          ) : classify ? (
+            'Transitif ou intransitif ?'
+          ) : (
+            'Quel verbe ?'
+          )
+        }
+        showKind={!situation}
+        hideLabel={situation ? 'Retirer cette question' : undefined}
         caption={`Question ${index + 1} sur ${questions.length}`}
         onAnswer={(right) => void answer(q, right)}
         onHide={() => void hide(q)}

@@ -4,6 +4,7 @@ import { DATA_EVENT, loadSettings, saveSettings, todayId } from './db'
 import { runAchievementSync } from './achievementsRun'
 import { protectStorage } from './storage'
 import type { Achievement } from './achievements'
+import type { Exercise } from './plan'
 import Celebration from './components/Celebration'
 import { DEFAULT_SETTINGS, paletteOf, type Settings } from './types'
 import WritePage from './pages/WritePage'
@@ -29,6 +30,9 @@ export default function App() {
   const [settings, setSettings] = useState<Settings>(DEFAULT_SETTINGS)
   const [ready, setReady] = useState(false)
   const [day, setDay] = useState(() => todayId())
+  // Exercice à montrer en arrivant sur l'onglet Exercices (plan d'action de la semaine).
+  const [exercise, setExercise] = useState<Exercise | null>(null)
+  const clearExercise = useCallback(() => setExercise(null), [])
   // Succès tout juste débloqués, à célébrer un par un ; la célébration attend qu'on ait fini de taper.
   const [queue, setQueue] = useState<Achievement[]>([])
   const [typing, setTyping] = useState(false)
@@ -51,6 +55,8 @@ export default function App() {
     const onPop = (e: PopStateEvent) => {
       const t = (e.state as { nikkiTab?: Tab } | null)?.nikkiTab
       setTab(t && TABS.some((x) => x.id === t) ? t : 'write')
+      // Un retour annule la demande « montre cet exercice » restée en attente.
+      setExercise(null)
     }
     window.addEventListener('popstate', onPop)
     return () => window.removeEventListener('popstate', onPop)
@@ -211,8 +217,18 @@ export default function App() {
               go('write')
             }}
           />}
-        {tab === 'stats' && <StatsPage settings={settings} />}
-        {tab === 'practice' && <PracticePage settings={settings} />}
+        {tab === 'stats' && (
+          <StatsPage
+            settings={settings}
+            onOpenExercise={(next) => {
+              setExercise(next)
+              go('practice')
+            }}
+          />
+        )}
+        {tab === 'practice' && (
+          <PracticePage settings={settings} focus={exercise} onFocused={clearExercise} />
+        )}
         {tab === 'settings' && (
           <SettingsPage settings={settings} onChange={updateSettings} />
         )}

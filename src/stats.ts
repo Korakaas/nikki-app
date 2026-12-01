@@ -2,6 +2,7 @@ import { addDays, countChars } from './format'
 import { wordUsed } from './words'
 import { plainText } from './furigana'
 import { patternKey } from './anki'
+import { formatById, FORMATS, type FormatId } from './formats'
 import type { Entry, ErrorKind } from './types'
 
 /** Jours où quelque chose a été écrit. */
@@ -371,6 +372,26 @@ export function previousMonth(month: string): string {
   const [y, m] = month.split('-').map(Number)
   const d = new Date(y, m - 2, 1)
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`
+}
+
+export function nextMonth(month: string): string {
+  const [y, m] = month.split('-').map(Number)
+  const d = new Date(y, m, 1)
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`
+}
+
+/** Entrées du mois par format d'écriture : seuls les formats utilisés, le plus fréquent d'abord. */
+export function formatStats(entries: Entry[], month: string): { id: FormatId; ja: string; fr: string; count: number }[] {
+  const mine = inMonth(entries, month)
+  // Une entrée sans format (ou d'un format inconnu) est un journal libre.
+  return FORMATS.map((f) => ({
+    id: f.id,
+    ja: f.ja,
+    fr: f.fr,
+    count: mine.filter((e) => formatById(e.format).id === f.id).length,
+  }))
+    .filter((f) => f.count > 0)
+    .sort((a, b) => b.count - a.count)
 }
 
 export function monthReview(all: Entry[], month: string): MonthReviewData {
