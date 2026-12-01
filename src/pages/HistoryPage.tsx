@@ -5,6 +5,7 @@ import Stamp from '../components/Stamp'
 import { shownStamp } from '../stamps'
 import Chevron from '../components/Chevron'
 import CorrectionView from '../components/CorrectionView'
+import FirstAndLast from '../components/FirstAndLast'
 import MemoryCard from '../components/MemoryCard'
 import { DecorBoard } from '../components/Decor'
 import { ENTRY_UPDATED, isRunning, runCorrection } from '../corrector'
@@ -26,7 +27,7 @@ function dateFr(id: string): string {
 
 const dayNum = (id: string) => Date.parse(`${id}T00:00:00Z`) / 86_400_000
 
-/** Les deux petits dessins des boutons de relecture. */
+/** Les petits dessins des boutons de relecture. */
 function ShuffleIcon() {
   return (
     <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -38,6 +39,14 @@ function CalendarIcon() {
   return (
     <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
       <path d="M5 5h14a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1zM4 10h16M8 3v4M16 3v4" />
+    </svg>
+  )
+}
+
+function BookIcon() {
+  return (
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M12 7v14M3 5c4-1 7 0 9 2 2-2 5-3 9-2v14c-4-1-7 0-9 2-2-2-5-3-9-2z" />
     </svg>
   )
 }
@@ -63,6 +72,8 @@ export default function HistoryPage({ settings, onOpenDay }: Props) {
   const [nearestId, setNearestId] = useState<string | null>(null)
   const [dateAsked, setDateAsked] = useState<string | null>(null)
   const [nothingYet, setNothingYet] = useState(false)
+  // « Première et dernière » (S13.2) : remplace la relecture d'une seule entrée tant qu'elle est ouverte.
+  const [compare, setCompare] = useState(false)
   const readRef = useRef<HTMLElement>(null)
 
   useEffect(() => {
@@ -104,8 +115,18 @@ export default function HistoryPage({ settings, onOpenDay }: Props) {
 
   /** Montre une entrée sous les boutons de relecture, sans rien modifier. */
   function reveal(id: string, kind: 'random' | 'date') {
+    setCompare(false)
     setReadKind(kind)
     setReadId(id)
+  }
+
+  function toggleCompare() {
+    setReadId(null)
+    setDateOpen(false)
+    setNearestId(null)
+    setDateAsked(null)
+    setNothingYet(false)
+    setCompare((v) => !v)
   }
 
   function openRandom() {
@@ -113,6 +134,7 @@ export default function HistoryPage({ settings, onOpenDay }: Props) {
     setNearestId(null)
     setDateAsked(null)
     if (past.length === 0) {
+      setCompare(false)
       setNothingYet(true)
       setReadId(null)
       return
@@ -145,6 +167,8 @@ export default function HistoryPage({ settings, onOpenDay }: Props) {
   if (!entries) return null
 
   const readEntry = readId ? entries.find((e) => e.id === readId) : undefined
+  // La liste va de la plus récente à la plus ancienne ; on ne compare que des entrées qui ont du texte.
+  const written = entries.filter((e) => e.text.trim() !== '')
   const thisYear = String(new Date().getFullYear())
   const today = todayId()
   const streak = streakInfo(writtenDays(entries), today)
@@ -259,6 +283,7 @@ export default function HistoryPage({ settings, onOpenDay }: Props) {
               className="sketch"
               aria-expanded={dateOpen}
               onClick={() => {
+                setCompare(false)
                 setDateOpen((v) => !v)
                 setNearestId(null)
                 setDateAsked(null)
@@ -267,7 +292,16 @@ export default function HistoryPage({ settings, onOpenDay }: Props) {
               <CalendarIcon />
               <span>Une date</span>
             </button>
+            {written.length >= 2 && (
+              <button type="button" className="sketch hist-wide" aria-expanded={compare} onClick={toggleCompare}>
+                <BookIcon />
+                <span>Première et dernière</span>
+              </button>
+            )}
           </div>
+          {compare && written.length >= 2 && (
+            <FirstAndLast first={written[written.length - 1]} last={written[0]} settings={settings} onClose={() => setCompare(false)} />
+          )}
           {nothingYet && (
             <p className="fr muted hist-note" role="status">
               Il n’y a pas encore d’ancienne entrée à relire : elle viendra.

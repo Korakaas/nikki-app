@@ -3828,6 +3828,15 @@ button.starter.format-starter {
   min-height: 48px;
   font-size: 1.05rem;
 }
+.hist-actions button.sketch.hist-wide {
+  grid-column: 1 / -1;
+}
+.hist-compare {
+  margin: 0 0 14px;
+}
+.hist-compare .hist-read-close {
+  margin-top: 0;
+}
 .hist-note {
   margin: 0 0 10px;
 }
