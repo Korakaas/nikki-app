@@ -140,3 +140,17 @@ export function buildTeiruDrill(
   }
   return shuffle(chosen, rand).map((c) => c.question)
 }
+
+/** Les mêmes questions pour « J'ai 2 minutes », qui n'en prend qu'une ou deux : les ratées en tête. */
+export function buildTeiruSlots(
+  history: QuizHistory,
+  deck: Set<string>,
+  links: TransitivityLink[],
+  count: number,
+  rand: () => number = Math.random,
+  now = Date.now(),
+): QuizQuestion[] {
+  const missed = (q: QuizQuestion) => (history[q.item.key]?.wrong ?? 0) > (history[q.item.key]?.right ?? 0)
+  const list = buildTeiruDrill(history, deck, links, count, rand, now)
+  return [...list.filter(missed), ...list.filter((q) => !missed(q))]
+}

@@ -250,7 +250,7 @@ Dans Stats → Bilans, « Copier pour Claude » met dans le presse-papiers tes e
 
 ### J'ai 2 minutes (série mélangée)
 
-Une série de 5 questions sans aucun réglage, mélange de « Revoir mes erreurs » (dès 3 erreurs corrigées), conjugaison (si un deck Anki est importé), particules et transitif / intransitif,
+Une série de 5 questions sans aucun réglage, mélange de « Revoir mes erreurs » (dès 3 erreurs corrigées), conjugaison (si un deck Anki est importé), particules, transitif / intransitif et ている / てある (les ratées d'abord) ; quand les cinq sont disponibles, une question de chaque,
 jamais deux du même type de suite quand c'est possible ; s'il manque un type, les autres le remplacent. Les réponses vont dans les mêmes
 historiques que les exercices habituels (`src/components/MixedSeries.tsx`, tirage dans `src/mixed.ts`) : quitter en cours ne fait rien perdre.
 L'encart (pointillés verts, 二分) est le premier bloc de l'écran Exercices, sous le titre. Il affiche une petite coche ✓

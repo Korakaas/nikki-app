@@ -1,5 +1,5 @@
-/** Les quatre sortes d'exercices mélangés dans « J'ai 2 minutes ». */
-export type MixedKind = 'errors' | 'particle' | 'transitivity' | 'conjugation'
+/** Les cinq sortes d'exercices mélangés dans « J'ai 2 minutes ». */
+export type MixedKind = 'errors' | 'particle' | 'transitivity' | 'conjugation' | 'teiru'
 
 export const MIXED_SIZE = 5
 
@@ -47,6 +47,7 @@ export function fillPlan<T extends { kind: MixedKind }>(plan: MixedKind[], pools
     particle: [...pools.particle],
     transitivity: [...pools.transitivity],
     conjugation: [...pools.conjugation],
+    teiru: [...pools.teiru],
   }
   const out: T[] = []
   for (const kind of plan) {

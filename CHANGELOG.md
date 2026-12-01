@@ -4,6 +4,7 @@
 
 - S8.2 « ている / てある » : troisième bouton dans « Transitif ou intransitif ». 10 questions à 4 choix, avec la situation annoncée (action en cours, état constaté, état préparé exprès). 69 paires sur 78 (les phrases peu naturelles sont écartées) ; les ratés reviennent ; « Retirer cette question ». Coût API : 0 €.
 - S5.4c « Formats du mois » : Stats → Progrès, sous « Mois par mois » : tes entrées du mois par format (seuls les formats utilisés, sans format = Journal libre), flèches pour les mois précédents. Coût API : 0 €.
+- S8.4 « ている / てある dans J'ai 2 minutes » : une cinquième sorte de questions (situation annoncée, 4 choix) ; quand les cinq sont disponibles, une de chaque ; les ratées reviennent. Coût API : 0 €.
 - S12.2 « À travailler cette semaine » : en tête de Stats → Bilans, 3 pistes au plus tirées de tes corrections des 7 derniers jours, chacune avec ta phrase ; un tap mène à l'exercice. Semaine sans faute : « Rien de particulier à travailler, continue d'écrire. » Coût API : 0 € (calcul sur le téléphone).
 - Données : sauvegardes inchangées (version 2) ; les réponses ている / てある sont dans l'historique du quiz (clés `ta|…`) ; la clé API n'y est toujours pas.
 

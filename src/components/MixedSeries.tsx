@@ -6,6 +6,7 @@ import { loadConj, loadQuizHistory, saveConj, saveQuizHistory, saveTwoMinutesDay
 import { fillPlan, MIXED_SIZE, planMixed, type MixedKind } from '../mixed'
 import { buildParticleDrill } from '../particles'
 import { buildQuiz, collectItems, recentFromDay, recordAnswer, type QuizHistory, type QuizItem, type QuizQuestion } from '../quiz'
+import { buildTeiruSlots, SITUATION_FR, type Situation } from '../teiru'
 import { buildTransitivityDrill, transitivityLinks } from '../transitivity'
 import type { AnkiLibrary, Entry, FuriganaFrom } from '../types'
 import { Jp } from '../furigana'
@@ -15,7 +16,7 @@ import SelfCheckCard from './SelfCheckCard'
 
 type Step =
   | { kind: 'errors'; fault: QuizItem }
-  | { kind: 'particle' | 'transitivity'; question: QuizQuestion }
+  | { kind: 'particle' | 'transitivity' | 'teiru'; question: QuizQuestion }
   | { kind: 'conjugation'; item: SessionItem }
 
 interface Props {
@@ -127,7 +128,7 @@ function ConjStep({
 }
 
 /**
- * « J'ai 2 minutes » : 5 questions mélangées (conjugaison, transitif / intransitif, particules),
+ * « J'ai 2 minutes » : 5 questions mélangées (erreurs, conjugaison, transitif / intransitif, ている / てある, particules),
  * sans aucun réglage. Chaque réponse est gardée tout de suite : quitter ne fait rien perdre.
  */
 export default function MixedSeries({ entries, library, furigana, deck, onClose }: Props) {
@@ -161,6 +162,10 @@ export default function MixedSeries({ entries, library, furigana, deck, onClose 
         })),
         transitivity: buildTransitivityDrill(history.current, deck, links, MIXED_SIZE).map((question) => ({
           kind: 'transitivity' as const,
+          question,
+        })),
+        teiru: buildTeiruSlots(history.current, deck, links, MIXED_SIZE).map((question) => ({
+          kind: 'teiru' as const,
           question,
         })),
         conjugation: conjState.current
@@ -291,6 +296,7 @@ export default function MixedSeries({ entries, library, furigana, deck, onClose 
   const step = steps[index]
   const caption = `Question ${index + 1} sur ${steps.length}`
   const nextLabel = index + 1 >= steps.length ? 'Voir le résultat' : 'Suivante'
+  const situation = step.kind === 'teiru' ? SITUATION_FR[step.question.item.key.split('|')[2] as Situation] : null
   return (
     <>
       {heading}
@@ -319,12 +325,19 @@ export default function MixedSeries({ entries, library, furigana, deck, onClose 
           question={step.question}
           furigana={furigana}
           prompt={
-            step.kind === 'particle'
-                ? 'Quelle particule ?'
-                : step.question.item.key.endsWith('|c')
-                  ? 'Transitif ou intransitif ?'
-                  : 'Quel verbe ?'
+            situation ? (
+              <>
+                <strong>{situation[0]}</strong> · {situation[1]}
+              </>
+            ) : step.kind === 'particle' ? (
+              'Quelle particule ?'
+            ) : step.question.item.key.endsWith('|c') ? (
+              'Transitif ou intransitif ?'
+            ) : (
+              'Quel verbe ?'
+            )
           }
+          showKind={!situation}
           caption={caption}
           onAnswer={(right) => void answerQuiz(step, right)}
           nextLabel={nextLabel}
