@@ -4026,3 +4026,201 @@ button.starter.format-starter {
 .practice [id^='ex-'] {
   scroll-margin-top: 12px;
 }
+
+/* La séance du jour (S18.23, S18.24) */
+body.seance-run nav.tabbar {
+  display: none;
+}
+.seance {
+  display: flex;
+  flex-direction: column;
+  min-height: 100%;
+}
+.seance-steps {
+  list-style: none;
+  margin: 14px 0 0;
+  padding: 0;
+}
+.seance-step {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 8px 0 14px;
+}
+.seance-step:not(:last-child)::before {
+  content: '';
+  position: absolute;
+  left: 17px;
+  top: 44px;
+  bottom: -2px;
+  width: 2px;
+  background: var(--rule);
+}
+.seance-step.done:not(:last-child)::before {
+  background: var(--green-ink, #2e7d4f);
+}
+.seance-dot {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  border: 2px solid var(--rule);
+  color: var(--pencil);
+  background: var(--paper);
+  font-size: 1.1rem;
+  z-index: 1;
+}
+.seance-step.now .seance-dot {
+  background: var(--t-ink);
+  border-color: var(--t-ink);
+  color: var(--paper);
+}
+.seance-step.done .seance-dot {
+  border-color: var(--green-ink, #2e7d4f);
+  color: var(--green-ink, #2e7d4f);
+}
+.seance-step-text b {
+  display: block;
+  font-size: 1.35rem;
+  line-height: 1.2;
+  color: var(--pencil);
+  font-weight: 600;
+}
+.seance-step.now .seance-step-text b,
+.seance-step.done .seance-step-text b {
+  color: var(--ink);
+}
+.seance-step-text small {
+  color: var(--pencil);
+  font-size: 1rem;
+}
+.seance-head {
+  position: relative;
+}
+.seance-stamp {
+  position: absolute;
+  right: 0;
+  top: -4px;
+}
+.seance-grow {
+  flex: 1;
+  min-height: 12px;
+}
+button.seance-go {
+  width: 100%;
+  min-height: 60px;
+  font-size: 1.5rem;
+}
+button.seance-others {
+  display: block;
+  margin: 12px auto 4px;
+  text-decoration: underline;
+}
+.seance-run-page {
+  min-height: 100%;
+}
+.seance-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  color: var(--pencil);
+}
+button.seance-close {
+  min-width: 44px;
+  min-height: 44px;
+  border: 0;
+  background: transparent;
+  color: var(--pencil);
+  font-size: 1.3rem;
+  cursor: pointer;
+}
+.seance-top-fill {
+  width: 44px;
+}
+.seance-bar {
+  height: 8px;
+  border-radius: 5px;
+  background: var(--rule-soft, var(--rule));
+  margin-bottom: 6px;
+}
+.seance-bar i {
+  display: block;
+  height: 100%;
+  border-radius: 5px;
+  background: var(--t-ink);
+  transition: width 0.2s;
+}
+.seance-card {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  text-align: center;
+}
+.seance-mid {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 18px 0 10px;
+}
+.seance-verb {
+  font-size: 3rem;
+  line-height: 1.25;
+}
+.seance-form {
+  display: inline-block;
+  background: var(--t-fill, var(--rule-soft));
+  color: var(--t-ink);
+  border-radius: 12px;
+  padding: 2px 14px;
+  font-size: 1.6rem;
+}
+button.seance-hintlink {
+  margin-top: 6px;
+  min-height: 44px;
+  text-decoration: underline;
+  color: var(--pencil);
+  background: transparent;
+  border: 0;
+  font: inherit;
+  cursor: pointer;
+}
+.seance-hint {
+  margin: 4px 0 0;
+  padding: 8px 14px;
+  border: 1.5px dashed var(--rule);
+  border-radius: 12px;
+  color: var(--pencil);
+  line-height: 1.5;
+}
+.seance-card .quiz-actions {
+  justify-content: stretch;
+}
+.seance-card .quiz-actions .sketch {
+  flex: 1;
+  white-space: nowrap;
+}
+.seance-retype {
+  margin-top: 10px;
+  text-align: left;
+}
+.seance-retype label {
+  display: block;
+  margin-bottom: 4px;
+}
+.practice-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+}
+.practice-head button.link {
+  flex: none;
+  min-height: 44px;
+  font-size: 0.85rem;
+  text-decoration: underline;
+}

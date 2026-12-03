@@ -1,5 +1,12 @@
 # Journal des changements
 
+## Lot 15 : la séance du jour (2026-12-03)
+
+- S18.23 « Séance du jour » : l'écran Exercices s'ouvre sur un parcours que l'appli compose seule, avec un seul bouton (Commencer / Continuer). Étapes : Conjugaison, Particules, Transitif / intransitif (3 à 5 questions chacune). Plein écran pendant les questions, « N sur T » et barre de progression, mot + forme + « Un indice » pour la conjugaison, mauvaise réponse = bonne réponse, règle, puis on la retape (« Passer » possible). On peut quitter à tout moment : « Continuer » reprend où tu en étais, même après fermeture de l'appli. À la fin, le tampon 二分 et « Encore une séance ». Intègre S9.3. « Autres exercices » donne l'ancienne page (blocs un par un et « J'ai 2 minutes »).
+- S18.24 : trois étapes de plus : ている / てある, Tes erreurs, Point du jour (3 à 5 questions ; moins s'il n'y a pas assez de matière, l'étape est alors absente ou plus courte).
+- Pas encore là : les adjectifs (S18.25) et le retrait de l'ancienne page (S18.26).
+- Données : sauvegardes inchangées (version 2) ; la séance du jour est gardée hors sauvegarde ; la clé API n'y est toujours pas. Coût API : 0 €.
+
 ## Conjugaison : verbes de base (2026-12-01)
 
 - S9.6 : une faute sur un verbe courant absent de ton deck (学びた → 学んだ, 寒くなって → 寒くなった) crée maintenant sa carte, comme pour les verbes du deck. Ces verbes ne sortent jamais au hasard et ne comptent pas dans « verbes de ton deck ». En cas de doute, la faute est ignorée. Coût API : 0 €.

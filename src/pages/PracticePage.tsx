@@ -9,6 +9,7 @@ import { ExerciseFocus } from '../components/ExerciseBlock'
 import ErrorQuiz from '../components/ErrorQuiz'
 import GrammarFill from '../components/GrammarFill'
 import MixedSeries from '../components/MixedSeries'
+import Seance from '../components/Seance'
 import ParticleDrill from '../components/ParticleDrill'
 import TransitivityDrill from '../components/TransitivityDrill'
 import type { Exercise } from '../plan'
@@ -24,8 +25,13 @@ interface Props {
 
 export default function PracticePage({ settings, focus, onFocused }: Props) {
   const [mixed, setMixed] = useState(false)
+  // La séance du jour est l'écran d'arrivée ; les exercices un par un sont derrière « Autres exercices »
+  // (et s'ouvrent d'office quand on vient d'ailleurs pour un exercice précis).
+  const [others, setOthers] = useState(Boolean(focus))
   const [entries, setEntries] = useState<Entry[] | null>(null)
   const [library, setLibrary] = useState<AnkiLibrary | null>(null)
+  // La séance attend le deck : sans lui, l'étape de conjugaison manquerait au parcours.
+  const [libraryReady, setLibraryReady] = useState(false)
   // Une série « J'ai 2 minutes » a été terminée aujourd'hui (jamais en retard ni en rouge : juste une coche).
   const [seriesDone, setSeriesDone] = useState(false)
 
@@ -40,10 +46,11 @@ export default function PracticePage({ settings, focus, onFocused }: Props) {
     void loadAnki()
       .then(setLibrary)
       .catch(() => setLibrary(null))
+      .finally(() => setLibraryReady(true))
     refreshSeriesDone()
   }, [refreshSeriesDone])
 
-  const ready = entries !== null
+  const ready = entries !== null && libraryReady
   useEffect(() => {
     if (!ready || !focus) return
     const target = document.getElementById(`ex-${focus}`)
@@ -67,7 +74,7 @@ export default function PracticePage({ settings, focus, onFocused }: Props) {
     }
   }, [ready, focus, onFocused])
 
-  if (!entries) return null
+  if (!entries || !libraryReady) return null
 
   if (writtenDays(entries).size === 0) {
     return (
@@ -81,6 +88,14 @@ export default function PracticePage({ settings, focus, onFocused }: Props) {
   }
 
   const deckSet = new Set(deckVerbs(library).map((v) => v.ja))
+
+  if (!others && !mixed) {
+    return (
+      <section className="page stats practice">
+        <Seance entries={entries} library={library} settings={settings} deck={deckSet} onOthers={() => setOthers(true)} />
+      </section>
+    )
+  }
 
   if (mixed) {
     return (
@@ -102,8 +117,11 @@ export default function PracticePage({ settings, focus, onFocused }: Props) {
   return (
     <ExerciseFocus.Provider value={focus ?? null}>
     <section className="page stats practice">
-      <header className="page-header">
+      <header className="page-header practice-head">
         <h1>Exercices</h1>
+        <button type="button" className="link fr" onClick={() => setOthers(false)}>
+          Retour à la séance du jour
+        </button>
       </header>
       <button type="button" className="two-min-card" onClick={() => setMixed(true)}>
         <span className="two-min-key" lang="ja" aria-hidden="true">

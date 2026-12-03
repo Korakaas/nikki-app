@@ -24,7 +24,7 @@ Barre du bas : Écrire, Historique, Stats, Exercices, Réglages.
 - **Historique** : un bloc « En chiffres » (entrées, jours de suite, record, points de grammaire placés), le souvenir « Il y a un mois, tu
   écrivais… » (voir ci-dessous), puis les entrées rangées par mois (le mois le plus récent est ouvert, les autres repliés). Chaque entrée
   montre deux lignes de texte, une pastille 添 si elle est corrigée et son nombre de caractères ; un tap l'ouvre en entier.
-- **Exercices** : tout en haut, l'encart « J'ai 2 minutes · 5 questions » (voir ci-dessous), puis des blocs avec une pastille colorée :
+- **Exercices** : s'ouvre sur **la séance du jour** (voir ci-dessous) ; « Autres exercices » donne l'ancienne page : l'encart « J'ai 2 minutes · 5 questions » (voir plus bas), puis des blocs avec une pastille colorée :
   point du jour, particules, conjugaison, transitif ou intransitif (trois exercices), et « Revoir mes erreurs » en dernier (verrouillé sous
   3 erreurs corrigées). Chaque bloc se replie en touchant son titre : repliés la première fois, puis comme tu les as laissés (choix gardé sur
   le téléphone, hors sauvegarde). Replié, il montre une ligne utile ; une série ouverte n'est pas perdue. Un tap depuis « À travailler cette
@@ -250,6 +250,18 @@ Dans Stats → Bilans, « Copier pour Claude » met dans le presse-papiers tes e
 - « Choisir les dates » : deux dates au choix, avec le nombre d'entrées et la taille du texte ; un avertissement s'affiche si le texte est très long.
 - S'il n'y a rien de nouveau, le bouton est grisé et le dit.
 - La clé API n'est jamais dans le texte copié.
+
+### La séance du jour (S18.23, S18.24)
+
+L'écran Exercices s'ouvre sur un parcours que l'appli compose seule, sans réglage : une étape par exercice, dans cet ordre : **Conjugaison, Particules, Transitif / intransitif, ている / てある, Tes erreurs, Point du jour**. Chaque étape a **3 questions** d'habitude, jusqu'à **5** quand il y a des choses à revoir (fautes de ton journal, cartes dues, questions ou points ratés) ; moins s'il n'y en a pas assez, et une étape sans question n'apparaît pas (pas de deck → pas de conjugaison ; sous 3 erreurs corrigées → pas de « Tes erreurs »). Le parcours du jour est montré dès l'arrivée, avec le nombre de questions de chaque étape et « environ N minutes » (une demi-minute par question, estimation) ; il est gardé au premier « Commencer ».
+
+- **Plein écran** : pendant les questions, la barre d'onglets s'efface ; ✕ en haut quitte, « N sur T » et une barre montrent où tu en es sur toute la séance.
+- **Conjugaison** : le mot, la forme demandée, « Un indice » (lecture, sens, nom de la forme), réponse écrite en japonais.
+- **Une mauvaise réponse** montre la bonne réponse et la règle, puis te laisse la retaper pour la retenir (« Passer » est toujours possible). Après les autres questions à choix, la bonne réponse et l'explication, comme avant. Point du jour : comme avant, avec « Un indice » ; une bonne réponse avec l'indice compte « à revoir ».
+- **Arrêt libre, reprise** : chaque réponse est gardée tout de suite (historique des exercices, cartes de conjugaison, séance du jour). Quitter n'efface rien ; « Continuer » reprend à l'étape et à la question où tu en étais, même après avoir fermé l'appli. Une séance d'un autre jour est ignorée.
+- **Fin** : tampon 二分 en haut de l'écran et « Encore une séance » (nouveau parcours). Aucun score, aucune série qui casse.
+- « Autres exercices » ouvre l'ancienne page (blocs un par un et « J'ai 2 minutes »), avec « Retour à la séance du jour » ; elle s'ouvre d'office quand on arrive d'ailleurs pour un exercice précis (« À travailler cette semaine »). Les adjectifs viendront avec S18.25 ; l'ancienne page disparaîtra avec S18.26.
+- Données : la séance est gardée dans les réglages locaux, **hors sauvegarde** (comme « J'ai 2 minutes ») ; les sauvegardes sont inchangées. Aucun appel à l'API (coût : 0 €). Code : `src/seance.ts` (parcours, tailles, reprise), `src/seanceBuild.ts` (questions de chaque étape), `src/components/Seance.tsx`.
 
 ### J'ai 2 minutes (série mélangée)
 

@@ -11,6 +11,7 @@ import { normalizeConj, type ConjState } from './conj/srs'
 import { cleanEntry } from './trivial'
 import { costOf } from './usage'
 import { bestStamp, earnedStamp } from './stamps'
+import { readSeance, type SeanceState } from './seance'
 
 const DB_NAME = 'nikki'
 const DB_VERSION = 1
@@ -316,6 +317,18 @@ export async function loadTwoMinutesDay(): Promise<string | null> {
 
 export async function saveTwoMinutesDay(day: string): Promise<void> {
   await run(SETTINGS, 'readwrite', (s) => s.put({ key: TWO_MIN_KEY, day }))
+}
+
+const SEANCE_KEY = 'seance'
+
+/** La séance du jour (S18.23) : son parcours et où on en est. Hors sauvegarde ; une séance d'un autre jour est ignorée. */
+export async function loadSeance(today: string): Promise<SeanceState | null> {
+  const row = await run<{ state?: unknown } | undefined>(SETTINGS, 'readonly', (s) => s.get(SEANCE_KEY))
+  return readSeance(row?.state, today)
+}
+
+export async function saveSeance(state: SeanceState): Promise<void> {
+  await run(SETTINGS, 'readwrite', (s) => s.put({ key: SEANCE_KEY, state }))
 }
 
 const SPIKE_HANDLE_KEY = 'spike-backup-handle'
