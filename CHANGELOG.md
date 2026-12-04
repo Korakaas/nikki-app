@@ -1,5 +1,10 @@
 # Journal des changements
 
+## Lot 16 : les adjectifs (2026-12-04)
+
+- S18.25 : nouvelle étape « Adjectifs » dans la séance du jour, juste après la conjugaison : 3 à 5 questions (un adjectif, une forme : négatif, passé, passé négatif, て, adverbe), « Un indice », bonne réponse et règle après une erreur, puis on la retape. 113 adjectifs courants (い et な). Une réponse en kanji ou en kana est acceptée ; じゃない aussi pour ではない ; いい devient よくない, よかった… Les questions ratées reviennent d'abord. Disponible sans deck Anki. Coût API : 0 €.
+- Données : sauvegardes inchangées (version 2) ; les réponses sont gardées dans l'historique des exercices existant, avec de nouvelles clés ; la clé API n'y est toujours pas.
+
 ## Lot 15 : la séance du jour (2026-12-03)
 
 - S18.23 « Séance du jour » : l'écran Exercices s'ouvre sur un parcours que l'appli compose seule, avec un seul bouton (Commencer / Continuer). Étapes : Conjugaison, Particules, Transitif / intransitif (3 à 5 questions chacune). Plein écran pendant les questions, « N sur T » et barre de progression, mot + forme + « Un indice » pour la conjugaison, mauvaise réponse = bonne réponse, règle, puis on la retape (« Passer » possible). On peut quitter à tout moment : « Continuer » reprend où tu en étais, même après fermeture de l'appli. À la fin, le tampon 二分 et « Encore une séance ». Intègre S9.3. « Autres exercices » donne l'ancienne page (blocs un par un et « J'ai 2 minutes »).

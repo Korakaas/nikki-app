@@ -3,6 +3,7 @@
   On réutilise les constructeurs des exercices existants ; ici on ne fait que les brancher sur le parcours.
 */
 
+import { buildAdjectiveDrill, type AdjItem } from './conj/adjectives'
 import { journalFaults } from './conj/faults'
 import { buildSession, GROUP_FORM, type ConjState, type SessionItem } from './conj/srs'
 import type { Verb } from './conj/engine'
@@ -16,6 +17,7 @@ import type { AnkiLibrary, Difficulty, Entry, WeeklyReview } from './types'
 
 export type SeanceQuestion =
   | { kind: 'conjugation'; item: SessionItem }
+  | { kind: 'adjective'; item: AdjItem }
   | { kind: 'particle' | 'transitivity' | 'teiru'; question: QuizQuestion }
   | { kind: 'errors'; fault: QuizItem }
   | { kind: 'point'; question: FillQuestion }
@@ -54,6 +56,8 @@ export function buildStage(id: StageId, count: number, ctx: SeanceContext): Sean
         .filter((item) => item.form !== GROUP_FORM)
         .map((item) => ({ kind: 'conjugation' as const, item }))
     }
+    case 'adjective':
+      return buildAdjectiveDrill(ctx.history, count, rand, ctx.now).map((item) => ({ kind: 'adjective' as const, item }))
     case 'particle':
       return buildParticleDrill(ctx.entries, ctx.history, count, rand, ctx.now).map((question) => ({
         kind: 'particle' as const,
@@ -92,6 +96,8 @@ function toReview(id: StageId, list: SeanceQuestion[], ctx: SeanceContext): numb
   switch (id) {
     case 'conjugation':
       return list.filter((q) => q.kind === 'conjugation' && (q.item.fault || !q.item.fresh)).length
+    case 'adjective':
+      return list.filter((q) => q.kind === 'adjective' && missed(ctx.history, q.item.key)).length
     case 'particle':
     case 'transitivity':
     case 'teiru':
@@ -106,7 +112,7 @@ function toReview(id: StageId, list: SeanceQuestion[], ctx: SeanceContext): numb
 /** Le nombre de questions de chaque étape au départ d'une séance : 3, jusqu'à 5 avec des choses à revoir. */
 export function planSizes(ctx: SeanceContext): Partial<Record<StageId, number>> {
   const out: Partial<Record<StageId, number>> = {}
-  const ids: StageId[] = ['conjugation', 'particle', 'transitivity', 'teiru', 'errors', 'point']
+  const ids: StageId[] = ['conjugation', 'adjective', 'particle', 'transitivity', 'teiru', 'errors', 'point']
   for (const id of ids) {
     const list = buildStage(id, MAX_SIZE, ctx)
     out[id] = stageSize(list.length, toReview(id, list, ctx))

@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
+import { adjFormInfo, explainAdj, judgeAdj, conjugateAdj, type AdjItem } from '../conj/adjectives'
 import { explain, formInfo, judgeAnswer } from '../conj/engine'
 import { conjVerbs } from '../conj/basicVerbs'
 import { answerCard, cardKey, type ConjState, type SessionItem } from '../conj/srs'
@@ -173,6 +174,123 @@ function ConjCard({
           <FaultNote fault={item.fault} />
           {needsRetype ? (
             <Retype check={(raw) => judgeAnswer(verb, form, raw) !== 'wrong'} onDone={() => setRetyped(true)} />
+          ) : (
+            <div className="actions">
+              <button type="button" className="sketch primary" autoFocus onClick={onNext}>
+                {nextLabel}
+              </button>
+            </div>
+          )}
+        </div>
+      )}
+    </div>
+  )
+}
+
+/** Adjectif + forme demandée, avec un indice sur demande (lecture, sens, nom de la forme). */
+function AdjCard({
+  item,
+  onAnswer,
+  onNext,
+  nextLabel,
+}: {
+  item: AdjItem
+  onAnswer: (right: boolean) => void
+  onNext: () => void
+  nextLabel: string
+}) {
+  const [typed, setTyped] = useState('')
+  const [hint, setHint] = useState(false)
+  const [result, setResult] = useState<boolean | null>(null)
+  const [retyped, setRetyped] = useState(false)
+  const inputRef = useRef<HTMLInputElement>(null)
+  const { adj, form } = item
+  const info = adjFormInfo(form)
+  const expected = conjugateAdj(adj, form)
+
+  useEffect(() => {
+    inputRef.current?.focus()
+  }, [])
+
+  function submit(raw: string) {
+    if (result !== null) return
+    const right = judgeAdj(adj, form, raw) === 'right'
+    setResult(right)
+    onAnswer(right)
+    if (document.activeElement instanceof HTMLElement) document.activeElement.blur()
+  }
+
+  const needsRetype = result === false && !retyped
+  return (
+    <div className="seance-card">
+      <p className="fr quiz-count">Adjectifs</p>
+      <div className="seance-mid">
+        <span className="seance-verb" lang="ja">
+          {adj.ja}
+        </span>
+        <span className="seance-form">{info.short}</span>
+        {result === null && !hint && (
+          <button type="button" className="link seance-hintlink fr" onClick={() => setHint(true)}>
+            Un indice
+          </button>
+        )}
+        {(hint || result !== null) && (
+          <p className="seance-hint fr">
+            <span lang="ja">{adj.reading}</span> · {adj.fr}
+            <br />
+            {adj.type === 'i' ? 'い-adjectif' : 'な-adjectif'} · {info.fr}
+          </p>
+        )}
+      </div>
+      <form
+        className="conj-form"
+        onSubmit={(e) => {
+          e.preventDefault()
+          if (typed.trim() !== '') submit(typed)
+        }}
+      >
+        <input
+          ref={inputRef}
+          className="conj-input"
+          lang="ja"
+          inputMode="text"
+          autoCapitalize="off"
+          autoCorrect="off"
+          autoComplete="off"
+          spellCheck={false}
+          enterKeyHint="done"
+          placeholder="ta réponse"
+          aria-label="Ta réponse en japonais"
+          value={typed}
+          readOnly={result !== null}
+          onChange={(e) => setTyped(e.target.value)}
+        />
+        {result === null && (
+          <div className="actions quiz-actions">
+            <button type="button" className="sketch" onClick={() => submit('')}>
+              Je ne sais pas
+            </button>
+            <button type="submit" className="sketch primary" disabled={typed.trim() === ''}>
+              Vérifier
+            </button>
+          </div>
+        )}
+      </form>
+      {result !== null && (
+        <div className="quiz-result">
+          <p className={result ? 'green-ink' : 'red-ink'}>
+            <span className="fr">{result ? 'Bien joué !' : 'Pas tout à fait.'}</span>{' '}
+            <span lang="ja">{expected.ja}</span>
+            {expected.reading !== expected.ja && (
+              <span lang="ja" className="muted">
+                {' '}
+                （{expected.reading}）
+              </span>
+            )}
+          </p>
+          <p className="fix-why fr">{explainAdj(adj, form)}</p>
+          {needsRetype ? (
+            <Retype check={(raw) => judgeAdj(adj, form, raw) === 'right'} onDone={() => setRetyped(true)} />
           ) : (
             <div className="actions">
               <button type="button" className="sketch primary" autoFocus onClick={onNext}>
@@ -438,7 +556,13 @@ export default function Seance({ entries, library, settings, deck, onOthers }: P
       return
     }
     const key =
-      q.kind === 'errors' ? q.fault.key : q.kind === 'point' ? q.question.key : q.question.item.key
+      q.kind === 'errors'
+        ? q.fault.key
+        : q.kind === 'point'
+          ? q.question.key
+          : q.kind === 'adjective'
+            ? q.item.key
+            : q.question.item.key
     history.current = recordQuiz(history.current, key, right)
     void saveQuizHistory(history.current).catch(() => undefined)
   }
@@ -473,6 +597,8 @@ export default function Seance({ entries, library, settings, deck, onOthers }: P
     let card: ReactNode
     if (q.kind === 'conjugation') {
       card = <ConjCard key={`${position}-${cardKey(q.item.verb, q.item.form)}`} item={q.item} onAnswer={(r) => onAnswer(q, r)} onNext={next} nextLabel={nextLabel} />
+    } else if (q.kind === 'adjective') {
+      card = <AdjCard key={`${position}-${q.item.key}`} item={q.item} onAnswer={(r) => onAnswer(q, r)} onNext={next} nextLabel={nextLabel} />
     } else if (q.kind === 'point') {
       card = <FillCard key={`${position}-${q.question.key}`} question={q.question} furigana={furigana} onAnswer={(r) => onAnswer(q, r)} onNext={next} nextLabel={nextLabel} />
     } else if (q.kind === 'errors') {

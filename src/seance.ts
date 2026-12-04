@@ -6,11 +6,12 @@
   s'arrêter à tout moment et reprendre où on en était. Rien n'est noté, rien ne « casse ».
 */
 
-export type StageId = 'conjugation' | 'particle' | 'transitivity' | 'teiru' | 'errors' | 'point'
+export type StageId = 'conjugation' | 'adjective' | 'particle' | 'transitivity' | 'teiru' | 'errors' | 'point'
 
-/** Les étapes, dans l'ordre du parcours (les adjectifs viendront avec S18.25). */
+/** Les étapes, dans l'ordre du parcours. */
 export const STAGES: { id: StageId; ja: string; fr: string }[] = [
   { id: 'conjugation', ja: '活用', fr: 'Conjugaison' },
+  { id: 'adjective', ja: '形容', fr: 'Adjectifs' },
   { id: 'particle', ja: '助詞', fr: 'Particules' },
   { id: 'transitivity', ja: '自他', fr: 'Transitif / intransitif' },
   { id: 'teiru', ja: '状態', fr: 'ている / てある' },
