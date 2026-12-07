@@ -165,6 +165,8 @@ Règle (décision D27) : un jour sans entrée ne change rien ; deux jours entier
 
 Après une pause (au moins deux jours sans entrée), l'écran Écrire affiche une seule fois par retour : « Content de te revoir. Deux phrases suffisent pour aujourd'hui. » Il ne compte pas les jours manqués. « Écrire deux phrases » met le curseur dans l'entrée, « Plus tard » le range ; il reste en place pendant qu'on écrit pour que l'écran ne saute pas (`src/components/WelcomeBack.tsx`, mémorisé hors sauvegarde dans localStorage).
 
+La date en tête de page tient en deux lignes (S18.27) : le jour du mois, puis le jour de la semaine.
+
 ### Écrire un jour passé
 
 Déjà possible (flèches de date, jours de la semaine, balayage) : l'entrée est enregistrée sous la date choisie, garde son vrai moment d'écriture (`createdAt`) et comble le trou dans la série et les statistiques. Rien n'est affiché pour distinguer ces entrées pour l'instant.

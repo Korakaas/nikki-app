@@ -163,6 +163,24 @@ body {
   color: var(--green);
 }
 
+/* S18.27 : la date sur deux lignes, le jour de la semaine ne se coupe jamais. */
+.date-day,
+.date-week {
+  display: block;
+  white-space: nowrap;
+}
+
+.date-day {
+  /* Plafonné par la largeur : avec le texte agrandi, la date avec l'année doit encore tenir entre les flèches. */
+  font-size: min(1.1em, 8.4vw);
+  line-height: 1.25;
+}
+
+.date-week {
+  font-size: 0.78em;
+  line-height: 1.3;
+}
+
 .muted {
   margin: 4px 0 0;
   color: var(--pencil);

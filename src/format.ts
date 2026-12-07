@@ -13,9 +13,14 @@ const WEEKDAYS_KANA = [
  * comme on l'écrit en tête d'une page de journal. L'année n'est ajoutée que sur demande.
  */
 export function formatDateJa(id: string, withYear = false): string {
+  return splitDateJa(id, withYear).join('')
+}
+
+/** La même date en deux morceaux, [« 10月23日 », « きんようび »], pour l'écrire sur deux lignes (S18.27). */
+export function splitDateJa(id: string, withYear = false): [string, string] {
   const [y, m, d] = id.split('-').map(Number)
   const weekday = WEEKDAYS_KANA[new Date(y, m - 1, d).getDay()]
-  return `${withYear ? `${y}年` : ''}${m}月${d}日${weekday}`
+  return [`${withYear ? `${y}年` : ''}${m}月${d}日`, weekday]
 }
 
 const MONTHS_FR = [

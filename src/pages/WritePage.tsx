@@ -11,7 +11,7 @@ import FormatBlock from '../components/FormatBlock'
 import WeekStrip from '../components/WeekStrip'
 import { ENTRY_UPDATED, isRunning, runCorrection } from '../corrector'
 import { getEntry, listEntries, loadAnki, loadReviews, saveEntry, todayId } from '../db'
-import { addDays, countChars, formatDateJa } from '../format'
+import { addDays, countChars, splitDateJa } from '../format'
 import { formatOfDay } from '../formats'
 import { situationFor, type Situation } from '../prompts/situations'
 import { requestLink } from '../link'
@@ -429,6 +429,8 @@ export default function WritePage({ id, onChangeDay, settings, onOpenSettings }:
   // ou si une correction est en cours, en attente ou en erreur.
   const showDock = !(meta.correction && hasText && !stale && !busy && !meta.pending && !meta.error)
 
+  const [dateDay, dateWeek] = splitDateJa(id, id.slice(0, 4) !== today.slice(0, 4))
+
   return (
     <section
       className="page write"
@@ -448,7 +450,8 @@ export default function WritePage({ id, onChangeDay, settings, onOpenSettings }:
           </button>
           <h1 lang="ja">
             <span className="date-ink">
-              {formatDateJa(id, id.slice(0, 4) !== today.slice(0, 4))}
+              <span className="date-day">{dateDay}</span>
+              <span className="date-week">{dateWeek}</span>
             </span>
           </h1>
           <button

@@ -1,5 +1,9 @@
 # Journal des changements
 
+## Date sur deux lignes (2026-12-07)
+
+- S18.27 : en tête de la page Écrire, « 12月7日 » sur une ligne et le jour de la semaine en dessous, plus petit. Le mot n'est plus coupé, même avec le texte agrandi ou l'année affichée. Données inchangées. Coût API : 0 €.
+
 ## Réponse incomplète (2026-12-07)
 
 - Correctif : « Comment dit-on… ? » pouvait répondre « La réponse est incomplète. » Cause probable : la réflexion du modèle compte dans la limite de longueur, trop courte. La limite est relevée pour la traduction, les questions sur la correction, le déblocage et le lien du jour.
