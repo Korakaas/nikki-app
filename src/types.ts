@@ -290,6 +290,8 @@ export interface Entry {
   stamp?: StampKind
   /** Format d'écriture du jour de l'entrée (S5.4b). Absent sur les anciennes entrées = journal libre. */
   format?: FormatId
+  /** Texte du format avec lequel l'entrée a été écrite (S7.7). Absent = journal libre ou entrée plus ancienne. */
+  situationId?: string
 }
 
 /** Notes importées depuis Anki (export texte), utilisées pour enrichir les idées du jour. */

@@ -1,5 +1,12 @@
 # Journal des changements
 
+## Jours de repos (2026-12-07)
+
+- S7.7 : sur Écrire, un jour passé sans entrée montre une tasse de thé au lieu d'un rond vide, et « N pages ce mois-ci » remplace « N jours de suite » (la série reste dans Stats et Historique).
+- S7.7 : un texte du format du jour non fait n'est plus perdu : il revient la prochaine fois que son format revient. Aucune liste ni compteur de textes en attente.
+- Le succès « Rattrapage » n'est plus proposé ; déjà obtenu, il reste.
+- Données : sauvegardes en version 2 comme avant, avec un champ facultatif en plus dans l'entrée (`situationId`) ; la clé API n'y est toujours pas. Coût API : 0 €.
+
 ## Lot 16 : les adjectifs (2026-12-04)
 
 - S18.25 : nouvelle étape « Adjectifs » dans la séance du jour, juste après la conjugaison : 3 à 5 questions (un adjectif, une forme : négatif, passé, passé négatif, て, adverbe), « Un indice », bonne réponse et règle après une erreur, puis on la retape. 113 adjectifs courants (い et な). Une réponse en kanji ou en kana est acceptée ; じゃない aussi pour ではない ; いい devient よくない, よかった… Les questions ratées reviennent d'abord. Disponible sans deck Anki. Coût API : 0 €.

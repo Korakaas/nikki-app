@@ -839,6 +839,25 @@ button.muted-link {
   box-shadow: 0 0 0 3px var(--paper), 0 0 0 4.5px var(--blue);
 }
 
+.day-rest {
+  width: 24px;
+  height: 22px;
+  margin: -1px 0;
+  fill: none;
+  stroke: var(--t-ink, var(--pencil));
+  stroke-width: 1.8;
+  stroke-linecap: round;
+}
+
+.day-rest .cup {
+  fill: var(--t-fill, var(--rule-soft));
+}
+
+.day.selected .day-rest {
+  border-radius: 50%;
+  box-shadow: 0 0 0 3px var(--paper), 0 0 0 4.5px var(--blue);
+}
+
 .streak {
   margin: 6px 0 0;
   text-align: center;

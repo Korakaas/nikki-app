@@ -13,12 +13,12 @@ import { ENTRY_UPDATED, isRunning, runCorrection } from '../corrector'
 import { getEntry, listEntries, loadAnki, loadReviews, saveEntry, todayId } from '../db'
 import { addDays, countChars, formatDateJa } from '../format'
 import { formatOfDay } from '../formats'
-import { situationOfDay } from '../prompts/situations'
+import { situationFor, type Situation } from '../prompts/situations'
 import { requestLink } from '../link'
 import { pickPrompt } from '../prompts/pick'
 import { pickStarters } from '../prompts/starters'
 import { Jp, plainText } from '../furigana'
-import { goodPoints, streakInfo, timesUsed, wordHistory, writtenDays } from '../stats'
+import { goodPoints, pagesThisMonth, streakInfo, timesUsed, wordHistory, writtenDays } from '../stats'
 import WelcomeBack from '../components/WelcomeBack'
 import { difficultyOf, type Correction, type DailyPrompt, type Entry, type EntryPhoto, type EntrySticker, type Settings } from '../types'
 
@@ -57,6 +57,9 @@ export default function WritePage({ id, onChangeDay, settings, onOpenSettings }:
   const [missingKey, setMissingKey] = useState(false)
   const [prompt, setPrompt] = useState<DailyPrompt | null>(null)
   const [days, setDays] = useState<Set<string>>(() => new Set())
+  // Texte du format pour ce jour (S7.7) : fixé à l'ouverture, il ne change pas pendant qu'on écrit.
+  const [situation, setSituation] = useState<Situation | null>(null)
+  const situationRef = useRef<Situation | null>(null)
   const [photos, setPhotos] = useState<EntryPhoto[]>([])
   const [stickers, setStickers] = useState<EntrySticker[]>([])
   const [linkState, setLinkState] = useState<'idle' | 'loading' | 'error'>('idle')
@@ -88,7 +91,9 @@ export default function WritePage({ id, onChangeDay, settings, onOpenSettings }:
   }, [])
 
   useEffect(() => {
-    getEntry(id).then((entry) => {
+    Promise.all([getEntry(id), listEntries()]).then(([entry, all]) => {
+      situationRef.current = situationFor(id, all)
+      setSituation(situationRef.current)
       entryRef.current = entry
       setText(entry?.text ?? '')
       setMeta(metaOf(entry))
@@ -128,6 +133,12 @@ export default function WritePage({ id, onChangeDay, settings, onOpenSettings }:
     return () => window.removeEventListener(ENTRY_UPDATED, onUpdated)
   }, [id])
 
+  /** Note dans l'entrée le texte avec lequel elle est écrite, à sa première ligne seulement. */
+  function keepSituation(entry: Entry, previous: Entry | undefined) {
+    if (previous?.text.trim() || !entry.text.trim()) return
+    if (situationRef.current) entry.situationId = situationRef.current.id
+  }
+
   async function persist(value: string) {
     const now = Date.now()
     const previous = entryRef.current
@@ -144,6 +155,7 @@ export default function WritePage({ id, onChangeDay, settings, onOpenSettings }:
       format: previous?.format ?? formatOfDay(id),
     }
     if (!entry.prompt && promptRef.current) entry.prompt = promptRef.current
+    keepSituation(entry, previous)
     await saveEntry(entry)
     entryRef.current = entry
     setState('saved')
@@ -227,7 +239,7 @@ export default function WritePage({ id, onChangeDay, settings, onOpenSettings }:
       focus,
       wordHistory: wordHistory(all),
       format: formatOfDay(id),
-      situation: situationOfDay(id),
+      situation: situationFor(id, all),
     })
     let idea = drawn
     if (keep) {
@@ -294,6 +306,7 @@ export default function WritePage({ id, onChangeDay, settings, onOpenSettings }:
       format: previous?.format ?? formatOfDay(id),
     }
     if (!idea) delete entry.prompt
+    keepSituation(entry, previous)
     await saveEntry(entry)
     entryRef.current = entry
   }
@@ -317,6 +330,7 @@ export default function WritePage({ id, onChangeDay, settings, onOpenSettings }:
     }
     if (nextPhotos.length === 0) delete entry.photos
     if (nextStickers.length === 0) delete entry.stickers
+    keepSituation(entry, previous)
     await saveEntry(entry)
     entryRef.current = entry
   }
@@ -456,8 +470,7 @@ export default function WritePage({ id, onChangeDay, settings, onOpenSettings }:
           today={today}
           selected={id}
           written={days}
-          streak={streakInfo(days, today).current}
-          paused={streakInfo(days, today).paused}
+          pages={pagesThisMonth(days, today)}
           onSelect={onChangeDay}
         />
         {!isToday && (
@@ -479,6 +492,7 @@ export default function WritePage({ id, onChangeDay, settings, onOpenSettings }:
         furigana={settings.furiganaFrom}
         text={text}
         prompt={prompt}
+        situation={situation}
         linkState={linkState}
         onLink={prompt && settings.apiKey ? () => void fetchLink(prompt) : undefined}
         onAnother={() => void suggest((prompt?.variant ?? 0) + 1)}

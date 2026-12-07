@@ -7,6 +7,7 @@
   Les textes ont le balisage de furigana {漢字|かんじ} (voir furigana.tsx) ; « \n » = retour à la ligne.
 */
 
+import type { Entry } from '../types'
 import { FORMAT_IDS, dayNumber, formatOfDay, type FormatId } from '../formats'
 import { parseMarkup, plainText } from '../furigana'
 
@@ -254,6 +255,28 @@ export function situationOfDay(id: string): Situation | null {
     for (let d = n; d < REF_DAY; d++) if (formatOfDay(dayId(d)) === format) count--
   }
   return list[((count % list.length) + list.length) % list.length]
+}
+
+/**
+ * Le texte à montrer pour un jour (S7.7). Un texte n'est consommé que si une entrée a été écrite avec lui :
+ * un jour de repos ne fait rien perdre, son texte attend le prochain jour du même format.
+ * Une entrée écrite avant S7.7 n'a pas d'identifiant : elle avait vu le texte fixé par la date.
+ * Banque finie : on recommence par le texte le moins utilisé, dans l'ordre.
+ */
+export function situationFor(id: string, entries: Entry[]): Situation | null {
+  const format = formatOfDay(id)
+  const list = situationsOf(format)
+  if (list.length === 0) return null
+  const uses = new Map<string, number>()
+  for (const e of entries) {
+    if (!e.text.trim() || !e.format || e.format === 'journal') continue
+    const seen = e.situationId ?? situationOfDay(e.id)?.id
+    // Le jour demandé est déjà écrit : il garde son texte.
+    if (e.id === id) return list.find((s) => s.id === seen) ?? situationOfDay(id)
+    if (seen) uses.set(seen, (uses.get(seen) ?? 0) + 1)
+  }
+  const count = (s: Situation) => uses.get(s.id) ?? 0
+  return list.reduce((best, s) => (count(s) < count(best) ? s : best))
 }
 
 /** Pour les tests : le nombre de textes par format. */

@@ -162,7 +162,7 @@ Réglages → Correction. « Complète » (par défaut) : chaque faute avec ses 
 
 ### Série douce
 
-Règle (décision D27) : un jour sans entrée ne change rien ; deux jours entiers de suite sans entrée mettent la série « en pause » (le nombre est gardé et affiché). La prochaine entrée repart à 1. Le record n'est jamais effacé et aucun message ne parle d'échec. Seuls les jours écrits comptent. Le calcul est dans `streakInfo` (`src/stats.ts`) ; la mention « en pause » apparaît sur Écrire, Stats et Historique, et Stats affiche « record N » quand la série en cours est plus courte.
+Règle (décision D27) : un jour sans entrée ne change rien ; deux jours entiers de suite sans entrée mettent la série « en pause » (le nombre est gardé et affiché). La prochaine entrée repart à 1. Le record n'est jamais effacé et aucun message ne parle d'échec. Seuls les jours écrits comptent. Le calcul est dans `streakInfo` (`src/stats.ts`) ; la mention « en pause » apparaît sur Stats et Historique, et Stats affiche « record N » quand la série en cours est plus courte.
 
 ### Message de reprise
 
@@ -170,11 +170,11 @@ Après une pause (au moins deux jours sans entrée), l'écran Écrire affiche un
 
 ### Écrire un jour passé
 
-Déjà possible (flèches de date, ronds de la semaine, balayage) : l'entrée est enregistrée sous la date choisie, garde son vrai moment d'écriture (`createdAt`) et comble le trou dans la série et les statistiques. Rien n'est affiché pour distinguer ces entrées pour l'instant.
+Déjà possible (flèches de date, jours de la semaine, balayage) : l'entrée est enregistrée sous la date choisie, garde son vrai moment d'écriture (`createdAt`) et comble le trou dans la série et les statistiques. Rien n'est affiché pour distinguer ces entrées pour l'instant.
 
 ### Série et grammaire placée
 
-L'écran Écrire montre les sept derniers jours en ronds (plein = une entrée écrite ; toucher un rond ouvre ce jour) et la série en cours. L'Historique ajoute le record et le nombre de points de grammaire jugés « bien employés » par les corrections (`src/stats.ts`). Les idées du jour proposent trois fois plus souvent un point jamais bien employé.
+L'écran Écrire montre les sept derniers jours (rond plein = une entrée écrite ; tasse de thé = jour de repos ; rond vide = aujourd'hui ; toucher un jour l'ouvre) et le nombre de pages du mois en cours, sans série (S7.7). Le succès « Rattrapage » n'est plus proposé ; déjà obtenu, il reste. L'Historique ajoute le record et le nombre de points de grammaire jugés « bien employés » par les corrections (`src/stats.ts`). Les idées du jour proposent trois fois plus souvent un point jamais bien employé.
 
 ### Statistiques
 
@@ -222,7 +222,7 @@ Le bloc « Format du jour » donne un format d'écriture (journal libre, lettre,
 
 ### Banque de textes
 
-Les textes du format du jour sont dans `src/prompts/situations.ts` (une banque par mois : 6 textes par format, hors journal libre). Chaque texte a ses trois mots (`words`, avec furigana et sens), qui deviennent les mots du jour : une nouvelle banque doit donc les contenir aussi. Chaque mois : demander une nouvelle banque à Claude, qui l'ajoute à la liste `BANKS` (les anciens textes restent, dans l'ordre) et livre une nouvelle version. Une banque finie recommence au premier texte. Copie lisible dans les documents du projet Claude (`banque-textes/AAAA-MM.md`).
+Les textes du format du jour sont dans `src/prompts/situations.ts` (une banque par mois : 6 textes par format, hors journal libre). Chaque texte a ses trois mots (`words`, avec furigana et sens), qui deviennent les mots du jour : une nouvelle banque doit donc les contenir aussi. Chaque mois : demander une nouvelle banque à Claude, qui l'ajoute à la liste `BANKS` (les anciens textes restent, dans l'ordre) et livre une nouvelle version. Un texte n'est consommé que si une entrée a été écrite avec lui (champ facultatif `situationId` de l'entrée) : sinon il revient la prochaine fois que son format revient, et les textes non utilisés d'un mois passent avant ceux du mois suivant (S7.7, `situationFor`). Une banque finie recommence au premier texte. Les identifiants (`L1`, `D1`…) doivent rester uniques d'une banque à l'autre : la suivante continue à `L7`, `D7`… Copie lisible dans les documents du projet Claude (`banque-textes/AAAA-MM.md`).
 
 ### Point du jour (phrases à trous)
 

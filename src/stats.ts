@@ -48,6 +48,12 @@ export function streakInfo(days: Set<string>, today: string): StreakInfo {
   return { current: run, best, total: days.size, paused: missed >= 2, lastDay: previous }
 }
 
+/** Pages écrites dans le mois en cours (S7.7) : un nombre qui ne baisse pas quand on se repose. */
+export function pagesThisMonth(days: Set<string>, today: string): number {
+  const month = today.slice(0, 7)
+  return [...days].filter((d) => d.startsWith(month) && d <= today).length
+}
+
 // ------------------------------------------------ grammaire bien employée
 
 /** Variantes d'un point (« 〜ば／〜なら…ほど » → plusieurs clés de comparaison). */

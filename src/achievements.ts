@@ -259,8 +259,14 @@ export interface SyncResult {
   all: Achievement[]
 }
 
+/** Succès retirés (S7.7) : on ne les propose plus, mais celui qui est déjà obtenu reste. */
+const RETIRED = new Set(['rattrapage'])
+
 export function syncAchievements(data: AchievementData, stored: AchievementStore, today: string): SyncResult {
-  const computed = evaluateAchievements(data)
+  // Au tout premier calcul (ou après une restauration), ce qui était déjà mérité est encore attribué.
+  const computed = evaluateAchievements(data).filter(
+    (a) => !RETIRED.has(a.id) || Boolean(stored.unlocked[a.id]) || (!stored.seeded && a.done),
+  )
   const unlocked = { ...stored.unlocked }
   const fresh: Achievement[] = []
   for (const a of computed) {

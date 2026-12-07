@@ -6,15 +6,24 @@ interface Props {
   today: string
   selected: string
   written: Set<string>
-  /** Jours d'affilée en cours. */
-  streak: number
-  /** Série en pause : le chiffre reste affiché. */
-  paused?: boolean
+  /** Pages écrites ce mois-ci. */
+  pages: number
   onSelect: (id: string) => void
 }
 
-/** Les sept derniers jours en petits ronds : plein quand une entrée existe. */
-export default function WeekStrip({ today, selected, written, streak, paused, onSelect }: Props) {
+/** Jour de repos (S7.7) : une petite tasse de thé, à la place d'un rond vide. */
+function Cup() {
+  return (
+    <svg className="day-rest" viewBox="0 0 28 26" aria-hidden="true">
+      <path className="cup" d="M5 11h15v5c0 4-3 7-7.5 7S5 20 5 16z" />
+      <path d="M20 13c5-1 5 6-1 6" />
+      <path d="M10 7c-2-2 2-3 0-5M15 7c-2-2 2-3 0-5" />
+    </svg>
+  )
+}
+
+/** Les sept derniers jours : rond plein quand une entrée existe, tasse pour un jour de repos, rond vide aujourd'hui. */
+export default function WeekStrip({ today, selected, written, pages, onSelect }: Props) {
   const days = Array.from({ length: 7 }, (_, i) => addDays(today, i - 6))
   return (
     <div className="week-wrap">
@@ -23,6 +32,7 @@ export default function WeekStrip({ today, selected, written, streak, paused, on
           const [y, m, d] = id.split('-').map(Number)
           const weekday = KANJI[new Date(y, m - 1, d).getDay()]
           const done = written.has(id)
+          const rest = !done && id < today
           return (
             <li key={id}>
               <button
@@ -35,22 +45,22 @@ export default function WeekStrip({ today, selected, written, streak, paused, on
                 ]
                   .filter(Boolean)
                   .join(' ')}
-                aria-label={`${d}/${m}${done ? ', entrée écrite' : ', pas d’entrée'}`}
+                aria-label={`${d}/${m}${done ? ', entrée écrite' : rest ? ', repos' : ', pas encore d’entrée'}`}
                 aria-current={id === selected ? 'date' : undefined}
                 onClick={() => onSelect(id)}
               >
                 <span className="day-kanji" aria-hidden="true">
                   {weekday}
                 </span>
-                <span className="day-dot" aria-hidden="true" />
+                {rest ? <Cup /> : <span className="day-dot" aria-hidden="true" />}
               </button>
             </li>
           )
         })}
       </ul>
-      {streak > 0 && (
+      {pages > 0 && (
         <p className="streak green-ink" lang="fr">
-          {streak} jour{streak > 1 ? 's' : ''} de suite{paused ? ' · en pause' : ''}
+          {pages} page{pages > 1 ? 's' : ''} ce mois-ci
         </p>
       )}
     </div>

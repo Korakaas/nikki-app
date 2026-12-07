@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { Jp, plainText } from '../furigana'
 import { formatById, formatOfDay } from '../formats'
 import { readFlag, writeFlag } from '../flags'
-import { situationOfDay } from '../prompts/situations'
+import type { Situation } from '../prompts/situations'
 import type { DailyPrompt, FuriganaFrom } from '../types'
 import { wordUsed } from '../words'
 import Block, { Pill } from './Block'
@@ -14,6 +14,8 @@ interface Props {
   furigana: FuriganaFrom
   /** Texte en cours d'écriture : les amorces ne s'insèrent que si la page est vide, les mots employés sont cochés. */
   text: string
+  /** Mise en situation du jour (voir situationFor) ; null pour le journal libre ou le temps du chargement. */
+  situation: Situation | null
   /** Grammaire et mots du jour (tirés selon le format) ; null le temps du chargement. */
   prompt: DailyPrompt | null
   /** Défi de traduction : en cours de demande, raté, ou rien à signaler. */
@@ -43,6 +45,7 @@ export default function FormatBlock({
   furigana,
   text,
   prompt,
+  situation,
   linkState = 'idle',
   onLink,
   onAnother,
@@ -52,7 +55,6 @@ export default function FormatBlock({
   onStarter,
 }: Props) {
   const format = formatById(formatOfDay(id))
-  const situation = situationOfDay(id)
   const [open, setOpen] = useState(() => readFlag(KEY, true))
   const [aideOpen, setAideOpen] = useState(() => readFlag(AIDE_KEY, false))
   const [aide, setAide] = useState(false)
