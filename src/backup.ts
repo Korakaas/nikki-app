@@ -4,6 +4,7 @@ import {
   loadAnki,
   loadBackupInfo,
   loadConj,
+  loadPhrases,
   loadQuizHistory,
   loadReviews,
   saveAchievementStore,
@@ -11,11 +12,13 @@ import {
   saveBackupInfo,
   saveConj,
   saveEntry,
+  savePhrases,
   saveQuizHistory,
   saveReviews,
   todayId,
 } from './db'
 import type { QuizHistory } from './quiz'
+import { mergePhrases, normalizePhrases, type SavedPhrase } from './phrases'
 import { mergeConj, normalizeConj, type ConjState } from './conj/srs'
 import type { AnkiLibrary, Entry, Settings, WeeklyReview } from './types'
 
@@ -38,6 +41,8 @@ export interface BackupFile {
   quiz?: QuizHistory
   /** Entraînement à la conjugaison. */
   conj?: ConjState
+  /** Banque d'expressions (S4.4). Absente des anciennes sauvegardes. */
+  phrases?: SavedPhrase[]
 }
 
 export async function buildBackup(settings: Settings): Promise<BackupFile> {
@@ -51,6 +56,7 @@ export async function buildBackup(settings: Settings): Promise<BackupFile> {
     reviews: await loadReviews().catch(() => []),
     quiz: await loadQuizHistory().catch(() => ({})),
     conj: await loadConj().catch(() => undefined),
+    phrases: await loadPhrases().catch(() => []),
   }
 }
 
@@ -156,6 +162,8 @@ export async function importBackup(text: string, restoreAnki: boolean): Promise<
     const mine = await loadConj().catch(() => normalizeConj(null))
     await saveConj(mergeConj(mine, normalizeConj(data.conj)))
   }
+  const phrases = normalizePhrases(data.phrases)
+  if (phrases.length > 0) await savePhrases(mergePhrases(await loadPhrases(), phrases))
   await silenceAchievements()
   return { imported, anki, settings: data.settings }
 }

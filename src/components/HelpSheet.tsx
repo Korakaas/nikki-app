@@ -1,11 +1,13 @@
 import { useEffect, useRef, useState } from 'react'
 import { CorrectionFailure } from '../api'
+import { loadPhrases, savePhrases } from '../db'
 import { Jp, plainText } from '../furigana'
+import { phraseKey, searchPhrases, togglePhrase, type SavedPhrase } from '../phrases'
 import { MAX_SAY_CHARS, requestSay, type Formulation } from '../say'
 import { requestUnblock, type Unblock } from '../unblock'
 import type { Settings } from '../types'
 
-type View = 'menu' | 'say' | 'unblock'
+type View = 'menu' | 'say' | 'unblock' | 'bank'
 
 interface Props {
   settings: Settings
@@ -35,6 +37,17 @@ export default function HelpSheet({ settings, text, topic, canStarters, starters
   const [view, setView] = useState<View>('menu')
   const [bottom, setBottom] = useState(0)
   const sheetRef = useRef<HTMLDivElement>(null)
+  // null tant que la banque n'est pas lue : on n'écrit jamais par-dessus une liste qu'on n'a pas.
+  const [bank, setBank] = useState<SavedPhrase[] | null>(null)
+
+  useEffect(() => {
+    loadPhrases().then(setBank, () => undefined)
+  }, [])
+
+  function changeBank(next: SavedPhrase[]) {
+    setBank(next)
+    void savePhrases(next)
+  }
 
   // Le clavier ne doit pas recouvrir la feuille : on la remonte de sa hauteur.
   useEffect(() => {
@@ -92,6 +105,13 @@ export default function HelpSheet({ settings, text, topic, canStarters, starters
                 <small>Une question pour t'aider à démarrer, puis une amorce</small>
               </span>
             </button>
+            <button type="button" className="help-row" onClick={() => setView('bank')}>
+              <span className="help-key" lang="ja">帳</span>
+              <span className="help-label fr">
+                <b>Mes expressions</b>
+                <small>{bankSummary(bank?.length ?? 0)}</small>
+              </span>
+            </button>
             {canStarters && (
               <button
                 type="button"
@@ -125,6 +145,21 @@ export default function HelpSheet({ settings, text, topic, canStarters, starters
               onClose()
             }}
             onOpenSettings={onOpenSettings}
+            bank={bank}
+            onBank={changeBank}
+          />
+        )}
+        {view === 'bank' && bank && (
+          <BankView
+            furigana={settings.furiganaFrom}
+            bank={bank}
+            onBank={changeBank}
+            onSay={() => setView('say')}
+            onBack={() => setView('menu')}
+            onAppend={(p) => {
+              onAppend(p)
+              onClose()
+            }}
           />
         )}
         {view === 'unblock' && (
@@ -165,12 +200,32 @@ function ErrorLine({ error, onOpenSettings }: { error: { text: string; noKey: bo
   )
 }
 
-function SayView({ settings, onBack, onClose, onAppend, onOpenSettings }: SubProps & { onBack: () => void }) {
+function bankSummary(count: number): string {
+  if (count === 0) return 'Les phrases que tu veux retrouver'
+  return count === 1 ? 'La phrase que tu as gardée' : `Les ${count} phrases que tu as gardées`
+}
+
+interface BankProps {
+  bank: SavedPhrase[]
+  onBank: (next: SavedPhrase[]) => void
+}
+
+function SayView({
+  settings,
+  onBack,
+  onClose,
+  onAppend,
+  onOpenSettings,
+  bank,
+  onBank,
+}: SubProps & { onBack: () => void; bank: SavedPhrase[] | null; onBank: BankProps['onBank'] }) {
   const [french, setFrench] = useState('')
   const [phase, setPhase] = useState<'idle' | 'loading' | 'done' | 'error'>('idle')
   const [results, setResults] = useState<Formulation[]>([])
   const [error, setError] = useState<{ text: string; noKey: boolean } | null>(null)
   const inputRef = useRef<HTMLTextAreaElement>(null)
+  /** La phrase française qui a donné les résultats affichés, même si le champ change ensuite. */
+  const [asked, setAsked] = useState('')
 
   useEffect(() => {
     inputRef.current?.focus()
@@ -183,6 +238,7 @@ function SayView({ settings, onBack, onClose, onAppend, onOpenSettings }: SubPro
     setError(null)
     try {
       setResults(await requestSay(settings, q))
+      setAsked(q)
       setPhase('done')
     } catch (e) {
       setError(failureMessage(e))
@@ -231,9 +287,21 @@ function SayView({ settings, onBack, onClose, onAppend, onOpenSettings }: SubPro
                 </span>
               )}
               {!r.reading && r.level && <span className="help-level fr">{r.level}</span>}
-              <button type="button" className={i === 0 ? 'sketch primary' : 'sketch'} onClick={() => onAppend(plainText(r.ja))}>
-                Ajouter à l'entrée
-              </button>
+              <div className="help-card-actions">
+                <button type="button" className={i === 0 ? 'sketch primary' : 'sketch'} onClick={() => onAppend(plainText(r.ja))}>
+                  Ajouter à l'entrée
+                </button>
+                {bank && (
+                  <button
+                    type="button"
+                    className="sketch help-keep"
+                    aria-pressed={bank.some((p) => phraseKey(p.ja) === phraseKey(r.ja))}
+                    onClick={() => onBank(togglePhrase(bank, { ...r, fr: asked, savedAt: Date.now() }))}
+                  >
+                    {bank.some((p) => phraseKey(p.ja) === phraseKey(r.ja)) ? 'Gardée ✓' : 'Garder'}
+                  </button>
+                )}
+              </div>
             </div>
           ))}
           <p className="help-sub fr">Un tap sur « Ajouter » place la phrase à la fin de ton entrée.</p>
@@ -246,6 +314,88 @@ function SayView({ settings, onBack, onClose, onAppend, onOpenSettings }: SubPro
           </button>
         </div>
       )}
+    </>
+  )
+}
+
+/** La banque d'expressions (S4.4) : chercher, réutiliser, retirer. */
+function BankView({
+  furigana,
+  bank,
+  onBank,
+  onSay,
+  onBack,
+  onAppend,
+}: BankProps & { furigana: Settings['furiganaFrom']; onSay: () => void; onBack: () => void; onAppend: (phrase: string) => void }) {
+  const [query, setQuery] = useState('')
+  // L'ordre à l'ouverture est gardé : une expression retirée reste à sa place, avec « Annuler ».
+  const [shown] = useState(() => [...bank].sort((a, b) => b.savedAt - a.savedAt))
+  const kept = new Set(bank.map((p) => phraseKey(p.ja)))
+  const found = searchPhrases(shown, query)
+
+  return (
+    <>
+      <h2 className="fr">
+        <span lang="ja">帳</span> Mes expressions
+      </h2>
+      {shown.length === 0 ? (
+        <p className="help-empty fr">
+          Rien de gardé pour l'instant.
+          <br />
+          Dans « Comment dit-on… ? », un tap sur « Garder » range la phrase ici.
+        </p>
+      ) : (
+        <>
+          <input
+            type="search"
+            className="help-input help-search fr"
+            aria-label="Chercher une expression"
+            placeholder="Chercher en français ou en japonais"
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+          />
+          {found.length === 0 && <p className="help-sub fr" role="status">Aucune expression ne correspond.</p>}
+          {found.map((p) =>
+            kept.has(phraseKey(p.ja)) ? (
+              <div className="help-card" key={phraseKey(p.ja)}>
+                {p.fr && <span className="help-fr fr">{p.fr}</span>}
+                <span className="help-ja" lang="ja">
+                  <Jp text={p.ja} furigana={furigana} />
+                </span>
+                <span className="help-reading" lang="ja">
+                  {p.reading}
+                  {p.level && <span className="help-level fr">{p.level}</span>}
+                </span>
+                <div className="help-card-actions">
+                  <button type="button" className="sketch" onClick={() => onAppend(plainText(p.ja))}>
+                    Ajouter à l'entrée
+                  </button>
+                  <button type="button" className="link help-remove" onClick={() => onBank(togglePhrase(bank, p))}>
+                    Retirer
+                  </button>
+                </div>
+              </div>
+            ) : (
+              <div className="help-card help-removed" key={phraseKey(p.ja)}>
+                <span className="help-sub fr" role="status">Expression retirée.</span>
+                <button type="button" className="link help-remove" onClick={() => onBank(togglePhrase(bank, p))}>
+                  Annuler
+                </button>
+              </div>
+            ),
+          )}
+        </>
+      )}
+      <div className="help-actions">
+        {shown.length === 0 && (
+          <button type="button" className="sketch primary" onClick={onSay}>
+            Comment dit-on… ?
+          </button>
+        )}
+        <button type="button" className="sketch" onClick={onBack}>
+          Retour
+        </button>
+      </div>
     </>
   )
 }

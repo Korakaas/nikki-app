@@ -2404,6 +2404,42 @@ button.two-min-card {
   margin-top: 4px;
 }
 
+/* Banque d'expressions (S4.4) */
+.help-card-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+button.help-keep[aria-pressed='true'] {
+  background: var(--w-fill);
+}
+
+.help-card button.help-remove {
+  min-width: 64px;
+}
+
+.help-search {
+  margin: 4px 0 8px;
+}
+
+.help-fr {
+  display: block;
+  font-size: 0.85rem;
+  line-height: 1.3;
+}
+
+.help-empty {
+  margin: 12px 0;
+  line-height: 1.4;
+}
+
+.help-removed {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
 .help-ja {
   display: block;
   font-size: 1.3rem;

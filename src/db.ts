@@ -12,6 +12,7 @@ import { cleanEntry } from './trivial'
 import { costOf } from './usage'
 import { bestStamp, earnedStamp } from './stamps'
 import { readSeance, type SeanceState } from './seance'
+import { normalizePhrases, type SavedPhrase } from './phrases'
 
 const DB_NAME = 'nikki'
 const DB_VERSION = 1
@@ -347,4 +348,16 @@ export async function loadFillDay(): Promise<FillDay | null> {
 
 export async function saveFillDay(state: FillDay): Promise<void> {
   await run(SETTINGS, 'readwrite', (s) => s.put({ key: FILL_KEY, state }))
+}
+
+const PHRASES_KEY = 'phrases'
+
+/** La banque d'expressions (S4.4). */
+export async function loadPhrases(): Promise<SavedPhrase[]> {
+  const row = await run<{ key: string; list?: unknown } | undefined>(SETTINGS, 'readonly', (s) => s.get(PHRASES_KEY))
+  return normalizePhrases(row?.list)
+}
+
+export async function savePhrases(list: SavedPhrase[]): Promise<void> {
+  await run(SETTINGS, 'readwrite', (s) => s.put({ key: PHRASES_KEY, list }))
 }

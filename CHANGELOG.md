@@ -1,5 +1,10 @@
 # Journal des changements
 
+## Banque d'expressions (2026-12-07)
+
+- S4.4 : dans « Comment dit-on… ? », « Garder » range une phrase dans « Mes expressions » (nouvelle ligne du menu « Aide ») : recherche en français ou en japonais, « Ajouter à l'entrée », « Retirer » avec « Annuler ».
+- Données : sauvegardes en version 2 comme avant, avec un champ facultatif en plus (`phrases`) ; les anciennes s'importent comme avant et la clé API n'y est toujours pas. Coût API : 0 €.
+
 ## Bilan du mois en barres (2026-12-07)
 
 - S12.4 : en haut de « Bilan du mois » (Stats → Bilans), les quatre cartes de chiffres laissent la place à 5 groupes de 2 barres verticales : ce mois-ci (vert) et avant (gris). Jours (écrits), grammaire (points réussis pour la première fois), mots du jour (%), fautes (%, pour 100 caractères), caractères par entrée. Chaque groupe a sa propre échelle, un tap sur un groupe donne son nom complet, jamais de rouge ni de flèche, pas de barre grise sans mois d'avant.
