@@ -1,3 +1,4 @@
+import { THINKING_ROOM, toolBlock } from './aiTool'
 import { CorrectionFailure, levelLine, obj, postApi, str } from './api'
 import { plainText } from './furigana'
 import { difficultyOf, type DailyPrompt, type Difficulty, type PromptLink, type Settings } from './types'
@@ -78,7 +79,7 @@ export async function requestLink(prompt: DailyPrompt, settings: Settings): Prom
 async function requestLinkWith(prompt: DailyPrompt, settings: Settings, model: string): Promise<PromptLink> {
   const body = (retry: boolean) => ({
     model,
-    max_tokens: 300,
+    max_tokens: 300 + THINKING_ROOM,
     system:
       system(difficultyOf(settings), prompt.themeOnly) +
       (retry ? `\n\nIMPORTANT : ta réponse précédente n'appelait pas l'outil. Appelle maintenant ${TOOL_NAME}, sans autre texte.` : ''),
@@ -86,8 +87,7 @@ async function requestLinkWith(prompt: DailyPrompt, settings: Settings, model: s
     tool_choice: { type: 'auto' },
     messages: [{ role: 'user', content: content(prompt) }],
   })
-  const find = (r: Awaited<ReturnType<typeof postApi>>) =>
-    r.content?.find((b) => b.type === 'tool_use' && b.name === TOOL_NAME)
+  const find = (r: Awaited<ReturnType<typeof postApi>>) => toolBlock(r, TOOL_NAME)
   let block = find(await postApi(settings, body(false)))
   if (!block) block = find(await postApi(settings, body(true)))
   if (!block) throw new CorrectionFailure('format', "La réponse n'a pas le bon format.")

@@ -1,5 +1,5 @@
 import { callTool } from './aiTool'
-import { CorrectionFailure, levelLine, obj, str } from './api'
+import { CorrectionFailure, levelLine, str } from './api'
 import { plainText } from './furigana'
 import { difficultyOf, type Difficulty, type Settings } from './types'
 
@@ -58,7 +58,10 @@ export async function requestUnblock(
     context.topic ? `Sujet du jour : ${context.topic}` : 'Pas de sujet imposé.',
     text ? `Déjà écrit (fin de l'entrée) :\n${text.slice(-300)}` : "Rien d'écrit pour l'instant.",
   ]
-  const raw = obj(await callTool(settings, TOOL, system(difficultyOf(settings)), parts.join('\n'), 250))
+  return callTool(settings, TOOL, system(difficultyOf(settings)), parts.join('\n'), 250, readUnblock)
+}
+
+function readUnblock(raw: Record<string, unknown>): Unblock {
   const question = str(raw.question)
   const starter = plainText(str(raw.starter)).replace(/[。.]+$/, '')
   if (!question || !starter) throw new CorrectionFailure('format', 'La réponse est incomplète.')

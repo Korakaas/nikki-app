@@ -60,9 +60,10 @@ Réponds uniquement en appelant l'outil ${TOOL_NAME}.`
 
 /** Demande à Claude comment dire une phrase française en japonais. */
 export async function requestSay(settings: Settings, french: string): Promise<Formulation[]> {
-  const raw = obj(
-    await callTool(settings, TOOL, system(difficultyOf(settings)), french.trim().slice(0, MAX_SAY_CHARS), 600),
-  )
+  return callTool(settings, TOOL, system(difficultyOf(settings)), french.trim().slice(0, MAX_SAY_CHARS), 600, readPhrases)
+}
+
+function readPhrases(raw: Record<string, unknown>): Formulation[] {
   const out: Formulation[] = []
   for (const item of arr(raw.phrases).slice(0, 3)) {
     const o = obj(item)

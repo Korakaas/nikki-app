@@ -1,5 +1,11 @@
 # Journal des changements
 
+## Réponse incomplète (2026-12-07)
+
+- Correctif : « Comment dit-on… ? » pouvait répondre « La réponse est incomplète. » Cause probable : la réflexion du modèle compte dans la limite de longueur, trop courte. La limite est relevée pour la traduction, les questions sur la correction, le déblocage et le lien du jour.
+- Une réponse coupée ou vide passe maintenant au modèle principal, sans rien demander.
+- Données inchangées. Coût API : moins de 0,2 centime par demande avec le modèle léger ; un peu plus les rares fois où le modèle principal prend le relais.
+
 ## Banque d'expressions (2026-12-07)
 
 - S4.4 : dans « Comment dit-on… ? », « Garder » range une phrase dans « Mes expressions » (nouvelle ligne du menu « Aide ») : recherche en français ou en japonais, « Ajouter à l'entrée », « Retirer » avec « Annuler ».

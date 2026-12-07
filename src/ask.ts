@@ -95,15 +95,17 @@ export async function requestAnswer(
   question: string,
   about?: string,
 ): Promise<Pick<ThreadTurn, 'a' | 'examples'>> {
-  const raw = obj(
-    await callTool(
-      settings,
-      TOOL,
-      system(difficultyOf(settings)),
-      buildMessages(correction, history, question.trim().slice(0, MAX_QUESTION_CHARS), about),
-      900,
-    ),
+  return callTool(
+    settings,
+    TOOL,
+    system(difficultyOf(settings)),
+    buildMessages(correction, history, question.trim().slice(0, MAX_QUESTION_CHARS), about),
+    900,
+    readAnswer,
   )
+}
+
+function readAnswer(raw: Record<string, unknown>): Pick<ThreadTurn, 'a' | 'examples'> {
   const a = str(raw.answer)
   if (!a) throw new CorrectionFailure('format', 'La réponse est incomplète.')
   const examples = arr(raw.examples)
