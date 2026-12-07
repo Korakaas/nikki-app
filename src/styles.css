@@ -4065,13 +4065,13 @@ body.seance-run nav.tabbar {
   display: flex;
   align-items: center;
   gap: 14px;
-  padding: 8px 0 14px;
+  padding: 6px 0 10px;
 }
 .seance-step:not(:last-child)::before {
   content: '';
   position: absolute;
   left: 17px;
-  top: 44px;
+  top: 42px;
   bottom: -2px;
   width: 2px;
   background: var(--rule);
@@ -4133,11 +4133,6 @@ button.seance-go {
   width: 100%;
   min-height: 60px;
   font-size: 1.5rem;
-}
-button.seance-others {
-  display: block;
-  margin: 12px auto 4px;
-  text-decoration: underline;
 }
 .seance-run-page {
   min-height: 100%;

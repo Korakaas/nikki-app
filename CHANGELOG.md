@@ -7,6 +7,11 @@
 - Le succès « Rattrapage » n'est plus proposé ; déjà obtenu, il reste.
 - Données : sauvegardes en version 2 comme avant, avec un champ facultatif en plus dans l'entrée (`situationId`) ; la clé API n'y est toujours pas. Coût API : 0 €.
 
+## Lot 17 : une seule page Exercices (2026-12-07)
+
+- S18.26 : l'onglet Exercices ne montre plus que la séance du jour. Disparus : « J'ai 2 minutes », « Autres exercices » et les anciens blocs (point du jour, particules, conjugaison, transitif / intransitif, revoir mes erreurs). Ce qui servait encore est passé dans un bloc replié « Ma conjugaison » sous la séance : formes débloquées, barre « Prochaines formes » et « Tout débloquer maintenant », verbes qui résistent, verbes retirés (« les remettre »). « À travailler cette semaine » mène à la séance. Retirés aussi : l'exercice « Quel groupe ? », la liste « Tirées de tes entrées » et le choix d'une série à la main. Coût API : 0 €.
+- Données : sauvegardes inchangées (version 2) ; historiques et cartes de conjugaison identiques ; la clé API n'y est toujours pas.
+
 ## Lot 16 : les adjectifs (2026-12-04)
 
 - S18.25 : nouvelle étape « Adjectifs » dans la séance du jour, juste après la conjugaison : 3 à 5 questions (un adjectif, une forme : négatif, passé, passé négatif, て, adverbe), « Un indice », bonne réponse et règle après une erreur, puis on la retape. 113 adjectifs courants (い et な). Une réponse en kanji ou en kana est acceptée ; じゃない aussi pour ではない ; いい devient よくない, よかった… Les questions ratées reviennent d'abord. Disponible sans deck Anki. Coût API : 0 €.

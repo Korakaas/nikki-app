@@ -24,11 +24,7 @@ Barre du bas : Écrire, Historique, Stats, Exercices, Réglages.
 - **Historique** : un bloc « En chiffres » (entrées, jours de suite, record, points de grammaire placés), le souvenir « Il y a un mois, tu
   écrivais… » (voir ci-dessous), puis les entrées rangées par mois (le mois le plus récent est ouvert, les autres repliés). Chaque entrée
   montre deux lignes de texte, une pastille 添 si elle est corrigée et son nombre de caractères ; un tap l'ouvre en entier.
-- **Exercices** : s'ouvre sur **la séance du jour** (voir ci-dessous) ; « Autres exercices » donne l'ancienne page : l'encart « J'ai 2 minutes · 5 questions » (voir plus bas), puis des blocs avec une pastille colorée :
-  point du jour, particules, conjugaison, transitif ou intransitif (trois exercices), et « Revoir mes erreurs » en dernier (verrouillé sous
-  3 erreurs corrigées). Chaque bloc se replie en touchant son titre : repliés la première fois, puis comme tu les as laissés (choix gardé sur
-  le téléphone, hors sauvegarde). Replié, il montre une ligne utile ; une série ouverte n'est pas perdue. Un tap depuis « À travailler cette
-  semaine » déplie le bon bloc pour cette visite (`src/components/ExerciseBlock.tsx`, `src/flags.ts`).
+- **Exercices** : une seule page, **la séance du jour** (voir ci-dessous). Dessous, un bloc replié « Ma conjugaison » (活用) : verbes de ton deck, formes débloquées, barre « Prochaines formes » avec « Tout débloquer maintenant », verbes qui résistent, verbes retirés (« les remettre »). Un tap depuis « À travailler cette semaine » arrive sur la séance (`src/components/ConjProgress.tsx`, `src/components/ExerciseBlock.tsx`). Depuis S18.26, il n'y a plus ni « Autres exercices » ni « J'ai 2 minutes ».
 - **Réglages** en quatre blocs de lignes compactes « libellé … valeur › » (un tap déplie le réglage dessous, un seul à la fois) :
   Écriture (difficulté, furigana, ordre de la correction, niveaux estimés, apparence, couleurs), Cartes Anki (paquets activés, réimporter), Claude (clé API, modèles, mode de
   correction, échanges par correction, consommation ; plié par défaut, ouvert tant qu'il n'y a pas de clé, jauge du mois toujours visible)
@@ -49,7 +45,7 @@ enregistrement, `src/stamps.ts`). Un seul grand tampon par entrée, le plus beau
 - **がんばりました** : deux phrases écrites (ou 20 caractères) ;
 - **よくできました** : la correction juge le point de grammaire du jour bien employé ;
 - **花丸** : en plus, au moins un mot du jour est employé ;
-- **二分** : sur l'encart « J'ai 2 minutes » (Exercices), quand la série du jour est faite.
+- **二分** : en haut de l'écran Exercices, quand la séance du jour est faite.
 Écrire montre le tampon en haut à droite du texte, juste sous le thème du jour (il peut recouvrir légèrement le texte), une fois l'entrée corrigée ; l'Historique le montre dans l'entrée ouverte et marque les entrées corrigées d'un petit sceau 添.
 Les anciennes sauvegardes s'importent sans rien changer (pas de champ `stamp` : il se calcule à la prochaine ouverture de l'entrée).
 
@@ -186,7 +182,7 @@ Dans Stats → Progrès, sous « Mois par mois » : le nombre d'entrées du mois
 
 ### À travailler cette semaine (S12.2)
 
-En tête de Stats → Bilans : trois pistes au plus, tirées des corrections des 7 derniers jours, une par exercice, la plus fréquente d'abord, chacune avec ta phrase la plus récente et sa correction. Une paire transitif / intransitif confondue mène à cet exercice, une faute de particule aux particules, une faute de conjugaison à la conjugaison (seulement si un deck donne des verbes), le reste à « Revoir mes erreurs » (dès 3 fautes corrigées). Un tap ouvre l'onglet Exercices sur le bon bloc, sans lancer la série. Les fautes retirées ne comptent pas. Calculé sur le téléphone, sans appel à l'API (`src/plan.ts`).
+En tête de Stats → Bilans : trois pistes au plus, tirées des corrections des 7 derniers jours, une par exercice, la plus fréquente d'abord, chacune avec ta phrase la plus récente et sa correction. Une paire transitif / intransitif confondue mène à cet exercice, une faute de particule aux particules, une faute de conjugaison à la conjugaison (seulement si un deck donne des verbes), le reste à « Revoir mes erreurs » (dès 3 fautes corrigées). Un tap ouvre l'onglet Exercices, sur la séance du jour. Les fautes retirées ne comptent pas. Calculé sur le téléphone, sans appel à l'API (`src/plan.ts`).
 
 ### Bilan de la semaine
 
@@ -261,18 +257,8 @@ L'écran Exercices s'ouvre sur un parcours que l'appli compose seule, sans régl
 - **Une mauvaise réponse** montre la bonne réponse et la règle, puis te laisse la retaper pour la retenir (« Passer » est toujours possible). Après les autres questions à choix, la bonne réponse et l'explication, comme avant. Point du jour : comme avant, avec « Un indice » ; une bonne réponse avec l'indice compte « à revoir ».
 - **Arrêt libre, reprise** : chaque réponse est gardée tout de suite (historique des exercices, cartes de conjugaison, séance du jour). Quitter n'efface rien ; « Continuer » reprend à l'étape et à la question où tu en étais, même après avoir fermé l'appli. Une séance d'un autre jour est ignorée.
 - **Fin** : tampon 二分 en haut de l'écran et « Encore une séance » (nouveau parcours). Aucun score, aucune série qui casse.
-- « Autres exercices » ouvre l'ancienne page (blocs un par un et « J'ai 2 minutes »), avec « Retour à la séance du jour » ; elle s'ouvre d'office quand on arrive d'ailleurs pour un exercice précis (« À travailler cette semaine »). L'ancienne page disparaîtra avec S18.26.
-- Données : la séance est gardée dans les réglages locaux, **hors sauvegarde** (comme « J'ai 2 minutes ») ; les sauvegardes sont inchangées. Aucun appel à l'API (coût : 0 €). Code : `src/seance.ts` (parcours, tailles, reprise), `src/seanceBuild.ts` (questions de chaque étape), `src/components/Seance.tsx`.
-
-### J'ai 2 minutes (série mélangée)
-
-Une série de 5 questions sans aucun réglage, mélange de « Revoir mes erreurs » (dès 3 erreurs corrigées), conjugaison (si un deck Anki est importé), particules, transitif / intransitif et ている / てある (les ratées d'abord) ; quand les cinq sont disponibles, une question de chaque,
-jamais deux du même type de suite quand c'est possible ; s'il manque un type, les autres le remplacent. Les réponses vont dans les mêmes
-historiques que les exercices habituels (`src/components/MixedSeries.tsx`, tirage dans `src/mixed.ts`) : quitter en cours ne fait rien perdre.
-L'encart (pointillés verts, 二分) est le premier bloc de l'écran Exercices, sous le titre. Il affiche une petite coche ✓
-(« Fait aujourd'hui ») dès qu'une série a été terminée aujourd'hui ; on peut en refaire une. Quitter une série en cours ne donne pas la coche.
-Le jour de la dernière série terminée est gardé sur le téléphone (réglage `twoMinutes`, hors sauvegarde).
-L'ancienne carte « Aujourd'hui » de l'écran Écrire a été retirée (S18.8) : le thème du jour est maintenant dans le bloc « Format du jour ».
+- **S18.26** : l'ancienne page (blocs un par un, « J'ai 2 minutes », « Autres exercices ») a disparu ; il ne reste que la séance. Retirés avec elle : l'exercice « Quel groupe ? », la liste « Tirées de tes entrées » (les fautes de ton journal passent toujours en tête des questions de conjugaison, avec « tirée de… ») et le choix de série à la main. Rien n'est perdu côté données : les historiques, les cartes de conjugaison et les sauvegardes restent identiques ; l'ancien repère `twoMinutes` n'est plus écrit ni lu.
+- Données : la séance est gardée dans les réglages locaux, **hors sauvegarde** ; les sauvegardes sont inchangées. Aucun appel à l'API (coût : 0 €). Code : `src/seance.ts` (parcours, tailles, reprise), `src/seanceBuild.ts` (questions de chaque étape), `src/components/Seance.tsx`, `src/components/ConjProgress.tsx`.
 
 ### Défi de traduction
 

@@ -2,8 +2,9 @@ import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { adjFormInfo, explainAdj, judgeAdj, conjugateAdj, type AdjItem } from '../conj/adjectives'
 import { explain, formInfo, judgeAnswer } from '../conj/engine'
 import { conjVerbs } from '../conj/basicVerbs'
+import ConjProgress from './ConjProgress'
 import { answerCard, cardKey, type ConjState, type SessionItem } from '../conj/srs'
-import { loadConj, loadQuizHistory, loadReviews, loadSeance, saveConj, saveQuizHistory, saveSeance, saveTwoMinutesDay, todayId } from '../db'
+import { loadConj, loadQuizHistory, loadReviews, loadSeance, saveConj, saveQuizHistory, saveSeance, todayId } from '../db'
 import { Jp } from '../furigana'
 import { checkFill, type FillQuestion } from '../grammarFill'
 import { recordAnswer as recordQuiz, type QuizHistory } from '../quiz'
@@ -26,8 +27,6 @@ interface Props {
   settings: Settings
   /** Verbes de ton deck (pour les proposer un peu plus souvent). */
   deck: Set<string>
-  /** Ouvre les exercices un par un (l'ancienne page). */
-  onOthers: () => void
 }
 
 const STAGE_FR: Record<StageId, string> = Object.fromEntries(STAGES.map((s) => [s.id, s.fr])) as Record<StageId, string>
@@ -423,7 +422,7 @@ function FillCard({
  * on appuie sur « Commencer » et on se laisse guider. Chaque réponse est gardée tout de suite : on peut quitter
  * à tout moment et « Continuer » reprend où on en était. Rien n'est noté, rien ne casse.
  */
-export default function Seance({ entries, library, settings, deck, onOthers }: Props) {
+export default function Seance({ entries, library, settings, deck }: Props) {
   const today = todayId()
   const [ready, setReady] = useState(false)
   const [state, setStateRaw] = useState<SeanceState | null>(null)
@@ -435,6 +434,8 @@ export default function Seance({ entries, library, settings, deck, onOthers }: P
   const [busy, setBusy] = useState(false)
   const history = useRef<QuizHistory>({})
   const conj = useRef<ConjState | null>(null)
+  // « Ma conjugaison » lit la ref au dessin ; ce compteur la fait redessiner quand on change l'état depuis l'écran d'arrivée.
+  const [, redraw] = useState(0)
   const focus = useRef<SeanceContext['focus']>(null)
   const rounds = useRef(0)
   const verbs = useMemo(() => conjVerbs(library), [library])
@@ -520,7 +521,6 @@ export default function Seance({ entries, library, settings, deck, onOthers }: P
       setPhase('run')
       return
     }
-    if (s && isFinished(s)) void saveTwoMinutesDay(today).catch(() => undefined)
     setPhase('overview')
   }
 
@@ -708,9 +708,18 @@ export default function Seance({ entries, library, settings, deck, onOthers }: P
       <button type="button" className={finished ? 'sketch seance-go' : 'sketch primary seance-go'} disabled={busy} onClick={() => void begin()}>
         {finished ? 'Encore une séance' : started ? 'Continuer' : 'Commencer'}
       </button>
-      <button type="button" className="link seance-others fr" onClick={onOthers}>
-        Autres exercices
-      </button>
+      {conj.current && verbs.length > 0 && (
+        <ConjProgress
+          state={conj.current}
+          verbs={verbs}
+          entries={entries}
+          onChange={(next) => {
+            conj.current = next
+            redraw((n) => n + 1)
+            void saveConj(next).catch(() => undefined)
+          }}
+        />
+      )}
     </section>
   )
 }
