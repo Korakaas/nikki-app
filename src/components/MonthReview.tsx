@@ -1,7 +1,8 @@
 import { useState } from 'react'
-import { monthReview } from '../stats'
+import { monthBars, monthReview, startMonth } from '../stats'
 import type { Entry } from '../types'
 import Block from './Block'
+import MonthBars from './MonthBars'
 import MonthNav from './MonthNav'
 
 const KIND_FR: Record<string, string> = {
@@ -14,27 +15,16 @@ const KIND_FR: Record<string, string> = {
   naturel: 'Naturel',
 }
 
-const fmt = (n: number | null) => (n === null ? '–' : n.toFixed(1).replace('.', ','))
-
 /** Compare le mois choisi au mois d'avant : tout se calcule sur le téléphone, sans appel à l'API. */
 export default function MonthReview({ entries, today }: { entries: Entry[]; today: string }) {
   const current = today.slice(0, 7)
   const first = entries.filter((e) => e.text.trim() !== '').map((e) => e.id.slice(0, 7)).sort()[0] ?? current
-  const [month, setMonth] = useState(current)
+  // Du 1er au 7, on s'ouvre sur le mois qui vient de finir.
+  const [month, setMonth] = useState(() => startMonth(entries, today))
   const data = monthReview(entries, month)
   const hasPrev = data.prev.days > 0
+  const bars = monthBars(entries, month)
 
-  /** Flèche de variation en carte : verte si c'est dans le bon sens, jamais rouge (rien de punitif). */
-  const arrow = (now: number | null, was: number | null, lowerIsBetter: boolean) => {
-    if (now === null || was === null || was === 0 || Math.abs(now - was) / was < 0.05) return null
-    const up = now > was
-    const better = lowerIsBetter ? !up : up
-    return (
-      <span className={better ? 'trend-good' : 'trend-flat'} aria-label={up ? 'en hausse' : 'en baisse'}>
-        {up ? '↑' : '↓'}
-      </span>
-    )
-  }
   const maxKind = Math.max(1, ...data.kinds.map((k) => Math.max(k.count, k.prev)))
 
   return (
@@ -45,38 +35,7 @@ export default function MonthReview({ entries, today }: { entries: Entry[]; toda
         <p className="fr empty">Aucune entrée ce mois-ci.</p>
       ) : (
         <>
-          <ul className="month-figs fr">
-            <li className="month-fig">
-              <b>{data.days}</b>
-              <span>jour{data.days > 1 ? 's' : ''} écrit{data.days > 1 ? 's' : ''}</span>
-              {hasPrev && <small>avant : {data.prev.days}</small>}
-            </li>
-            <li className="month-fig">
-              <b>
-                {data.average}
-                {arrow(data.average, data.prev.average, false)}
-              </b>
-              <span>caractères par entrée</span>
-              {hasPrev && <small>avant : {data.prev.average}</small>}
-            </li>
-            <li className="month-fig">
-              <b>
-                {fmt(data.per100)}
-                {arrow(data.per100, data.prev.per100, true)}
-              </b>
-              <span>fautes pour 100 caractères</span>
-              {hasPrev && <small>avant : {fmt(data.prev.per100)}</small>}
-            </li>
-            {data.words.proposed > 0 && (
-              <li className="month-fig">
-                <b>
-                  {data.words.used}
-                  <i> / {data.words.proposed}</i>
-                </b>
-                <span>mots du jour employés</span>
-              </li>
-            )}
-          </ul>
+          <MonthBars groups={bars.groups} hasPrev={bars.hasPrev} />
 
           {data.corrected < 2 && (
             <p className="fr empty">Peu d'entrées corrigées ce mois-ci : les chiffres de fautes sont fragiles.</p>

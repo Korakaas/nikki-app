@@ -469,3 +469,100 @@ export function monthReview(all: Entry[], month: string): MonthReviewData {
     words: { proposed, used },
   }
 }
+
+/** Un groupe de deux barres du bilan du mois : ce mois-ci et avant (S12.4). */
+export interface BarGroup {
+  id: 'days' | 'grammar' | 'words' | 'faults' | 'chars'
+  /** Légende courte, sous les barres. */
+  label: string
+  /** Nom complet, montré au tap. */
+  full: string
+  now: number
+  prev: number | null
+  nowText: string
+  prevText: string | null
+  /** Hauteur en % de la plus grande barre du groupe (jamais de comparaison entre groupes). */
+  nowHeight: number
+  prevHeight: number | null
+}
+
+const frNumber = (n: number) => String(n).replace('.', ',')
+
+/**
+ * Les groupes de barres du bilan du mois : jours écrits, points de grammaire réussis pour la première fois,
+ * part des mots du jour employés (%), fautes pour 100 caractères (%), caractères par entrée.
+ * Un groupe sans donnée (pas de mot du jour, pas d'entrée corrigée) n'apparaît pas ; sans mois d'avant, pas de barre « avant ».
+ */
+export function monthBars(all: Entry[], month: string): { groups: BarGroup[]; hasPrev: boolean } {
+  const data = monthReview(all, month)
+  if (data.days === 0) return { groups: [], hasPrev: false }
+  const before = monthReview(all, previousMonth(month))
+  const hasPrev = data.prev.days > 0
+
+  const make = (
+    id: BarGroup['id'],
+    label: string,
+    full: string,
+    now: number,
+    prev: number | null,
+    text: (n: number) => string = String,
+  ): BarGroup => {
+    const p = hasPrev ? prev : null
+    const top = Math.max(now, p ?? 0)
+    const height = (v: number) => (top > 0 ? Math.round((v / top) * 100) : 0)
+    return {
+      id,
+      label,
+      full,
+      now,
+      prev: p,
+      nowText: text(now),
+      prevText: p === null ? null : text(p),
+      nowHeight: height(now),
+      prevHeight: p === null ? null : height(p),
+    }
+  }
+
+  const groups: BarGroup[] = [
+    make('days', 'jours écrits', 'Jours écrits', data.days, before.days),
+    make('grammar', 'grammaire', 'Points de grammaire réussis pour la première fois', data.newlyGood.length, before.newlyGood.length),
+  ]
+  if (data.words.proposed > 0) {
+    const pct = (w: { proposed: number; used: number }) => Math.round((w.used / w.proposed) * 100)
+    groups.push(
+      make(
+        'words',
+        'mots du jour (%)',
+        'Mots du jour employés, en pourcentage des mots proposés',
+        pct(data.words),
+        before.words.proposed > 0 ? pct(before.words) : null,
+      ),
+    )
+  }
+  if (data.per100 !== null) {
+    const one = (n: number) => Math.round(n * 10) / 10
+    groups.push(
+      make(
+        'faults',
+        'fautes (%)',
+        'Fautes pour 100 caractères',
+        one(data.per100),
+        data.prev.per100 === null ? null : one(data.prev.per100),
+        frNumber,
+      ),
+    )
+  }
+  groups.push(make('chars', 'car. par entrée', 'Caractères par entrée', data.average, data.prev.average))
+  return { groups, hasPrev }
+}
+
+/**
+ * Mois montré à l'ouverture du bilan : du 1er au 7, le mois qui vient de finir (s'il a des entrées) ;
+ * sinon le mois en cours.
+ */
+export function startMonth(all: Entry[], today: string): string {
+  const current = today.slice(0, 7)
+  const day = Number(today.slice(8, 10))
+  const last = previousMonth(current)
+  return day <= 7 && inMonth(all, last).length > 0 ? last : current
+}

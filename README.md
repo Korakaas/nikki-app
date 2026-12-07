@@ -272,7 +272,7 @@ Le défi est demandé à un modèle plus léger (Réglages → « Modèle léger
 
 ### Bilan du mois
 
-Dans Stats, sans appel à l'API : jours écrits, caractères par entrée, fautes pour 100 caractères et fautes par type, comparés au mois d'avant (flèche seulement au-delà de 5 %), mots du jour employés, points de grammaire réussis pour la première fois, « à revoir puis réussis » et « encore à revoir ». Les flèches permettent de remonter mois par mois.
+Dans Stats, sans appel à l'API. Depuis S12.4, le haut du bloc est un graphique de 5 groupes de 2 barres verticales : « ce mois-ci » (vert) et « avant » (gris), valeur au-dessus de chaque barre. Les groupes : jours écrits, grammaire (points réussis pour la première fois), mots du jour (% de mots employés), fautes (% : pour 100 caractères), caractères par entrée. Chaque groupe a sa propre échelle (la plus grande barre du groupe fait toute la hauteur) ; un tap sur un groupe affiche son nom complet. Jamais de rouge ni de flèche. Sans mois d'avant, pas de barre grise ; sans mot du jour ou sans entrée corrigée, le groupe correspondant n'apparaît pas. Du 1er au 7 du mois, le bloc s'ouvre sur le mois qui vient de finir (s'il a des entrées). Dessous, inchangés : fautes par type, « réussis pour la première fois », « à revoir puis réussis » et « encore à revoir ». Les flèches permettent de remonter mois par mois (`src/stats.ts` `monthBars` et `startMonth`, `src/components/MonthBars.tsx`).
 
 ### Relire au hasard ou par date (S13.1)
 

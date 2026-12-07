@@ -3581,40 +3581,103 @@ button.fix-ask {
 .month-arrow:disabled {
   opacity: 0.35;
 }
-.month-figs {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 10px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
+/* S12.4 : le mois d'un coup d'œil, deux barres verticales par chiffre. */
+.mbars-legend {
+  display: flex;
+  justify-content: center;
+  gap: 16px;
+  margin: 4px 0 8px;
+  color: var(--pencil);
+  font-size: 0.95rem;
 }
-.month-fig {
+.mbars-key::before {
+  content: '';
+  display: inline-block;
+  width: 14px;
+  height: 10px;
+  margin-right: 5px;
+  border-radius: 3px;
+  background: var(--w-ink);
+}
+.mbars-key.was::before {
+  background: color-mix(in srgb, var(--pencil) 40%, var(--paper));
+}
+.mbars-chart {
+  display: flex;
+  gap: 0;
+  margin: 0 -6px;
+  padding: 0;
+  border-bottom: 2px solid var(--rule);
+}
+.mbars-col {
+  flex: 1 1 0;
+  min-width: 0;
   display: flex;
   flex-direction: column;
-  gap: 2px;
-  padding: 10px 12px;
-  border: 1px solid var(--rule);
-  border-radius: 12px;
-  background: var(--block-bg);
+  align-items: stretch;
+  gap: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: center;
+  cursor: pointer;
 }
-.month-fig b {
-  font-family: var(--pen);
-  font-size: 1.8rem;
-  font-weight: 400;
-  line-height: 1.1;
+.mbars-pair {
+  display: flex;
+  justify-content: center;
+  align-items: flex-end;
+  gap: 4px;
+  height: 178px;
 }
-.month-fig b i {
-  color: var(--pencil);
-  font-family: var(--hand, inherit);
-  font-size: 1rem;
+.mbars-bar {
+  width: 40%;
+  max-width: 30px;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  align-items: center;
+}
+.mbars-val {
+  margin-bottom: 3px;
   font-style: normal;
+  font-size: 1rem;
+  line-height: 1.1;
+  white-space: nowrap;
 }
-.month-fig small {
+.mbars-val.was {
   color: var(--pencil);
 }
-.month-fig span {
-  line-height: 1.2;
+.mbars-fill {
+  display: block;
+  width: 100%;
+  border-radius: 5px 5px 0 0;
+  background: var(--w-ink);
+}
+.mbars-fill.was {
+  background: color-mix(in srgb, var(--pencil) 40%, var(--paper));
+}
+.mbars-label {
+  display: block;
+  padding: 6px 0 4px;
+  font-size: 0.8rem;
+  line-height: 1.15;
+  letter-spacing: -0.01em;
+  overflow-wrap: normal;
+}
+.mbars-col.on .mbars-label {
+  text-decoration: underline;
+}
+.mbars-full {
+  margin: 8px 0 0;
+  text-align: center;
+}
+.mbars-note {
+  margin: 8px 0 12px;
+  color: var(--pencil);
+  font-size: 0.9rem;
+  text-align: center;
 }
 .trend-good {
   margin-left: 6px;
