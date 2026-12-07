@@ -524,7 +524,7 @@ export function monthBars(all: Entry[], month: string): { groups: BarGroup[]; ha
   }
 
   const groups: BarGroup[] = [
-    make('days', 'jours écrits', 'Jours écrits', data.days, before.days),
+    make('days', 'jours', 'Jours écrits', data.days, before.days),
     make('grammar', 'grammaire', 'Points de grammaire réussis pour la première fois', data.newlyGood.length, before.newlyGood.length),
   ]
   if (data.words.proposed > 0) {

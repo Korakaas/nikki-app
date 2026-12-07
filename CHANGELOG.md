@@ -2,7 +2,7 @@
 
 ## Bilan du mois en barres (2026-12-07)
 
-- S12.4 : en haut de « Bilan du mois » (Stats → Bilans), les quatre cartes de chiffres laissent la place à 5 groupes de 2 barres verticales : ce mois-ci (vert) et avant (gris). Jours écrits, grammaire (points réussis pour la première fois), mots du jour (%), fautes (%, pour 100 caractères), caractères par entrée. Chaque groupe a sa propre échelle, un tap sur un groupe donne son nom complet, jamais de rouge ni de flèche, pas de barre grise sans mois d'avant.
+- S12.4 : en haut de « Bilan du mois » (Stats → Bilans), les quatre cartes de chiffres laissent la place à 5 groupes de 2 barres verticales : ce mois-ci (vert) et avant (gris). Jours (écrits), grammaire (points réussis pour la première fois), mots du jour (%), fautes (%, pour 100 caractères), caractères par entrée. Chaque groupe a sa propre échelle, un tap sur un groupe donne son nom complet, jamais de rouge ni de flèche, pas de barre grise sans mois d'avant.
 - Du 1er au 7 du mois, le bilan s'ouvre sur le mois qui vient de finir.
 - Le reste du bloc (fautes par type, points réussis, à revoir…) est inchangé. Données : sauvegardes inchangées (version 2) ; la clé API n'y est toujours pas. Coût API : 0 €.
 
