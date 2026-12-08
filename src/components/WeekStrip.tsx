@@ -12,7 +12,7 @@ interface Props {
 }
 
 /** Jour de repos (S7.7) : une petite tasse de thé, à la place d'un rond vide. */
-function Cup() {
+export function Cup() {
   return (
     <svg className="day-rest" viewBox="0 0 28 26" aria-hidden="true">
       <path className="cup" d="M5 11h15v5c0 4-3 7-7.5 7S5 20 5 16z" />

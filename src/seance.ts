@@ -35,9 +35,26 @@ export interface PlanStage {
   answered: number
 }
 
+/** Une bonne réponse de la séance, pour l'écran de fin (S7.8). */
+export interface Win {
+  ja: string
+  stage: StageId
+  /** Ratée auparavant. */
+  again: boolean
+}
+
 export interface SeanceState {
   day: string
   plan: PlanStage[]
+  /** Les réussites de la séance ; absent d'une séance gardée avant S7.8. */
+  wins?: Win[]
+}
+
+/** Garde une réussite (une seule fois chacune). */
+export function addWin(state: SeanceState, win: Win): SeanceState {
+  const wins = state.wins ?? []
+  if (wins.some((x) => x.ja === win.ja && x.stage === win.stage)) return state
+  return { ...state, wins: [...wins, win] }
 }
 
 /** Une nouvelle séance : seules les étapes qui ont des questions y figurent, dans l'ordre du parcours. */
@@ -100,5 +117,9 @@ export function readSeance(raw: unknown, today: string): SeanceState | null {
     const a = typeof answered === 'number' && Number.isFinite(answered) ? Math.min(n, Math.max(0, Math.round(answered))) : 0
     out.push({ id: id as StageId, size: n, answered: a })
   }
-  return { day, plan: out }
+  const kept = (raw as { wins?: unknown }).wins
+  const wins = Array.isArray(kept)
+    ? kept.filter((x): x is Win => !!x && typeof x.ja === 'string' && typeof x.stage === 'string' && known.has(x.stage) && typeof x.again === 'boolean')
+    : []
+  return { day, plan: out, ...(wins.length > 0 ? { wins } : {}) }
 }

@@ -7,6 +7,7 @@ import {
   loadPhrases,
   loadQuizHistory,
   loadReviews,
+  loadSeanceLog,
   saveAchievementStore,
   saveAnki,
   saveBackupInfo,
@@ -15,11 +16,13 @@ import {
   savePhrases,
   saveQuizHistory,
   saveReviews,
+  saveSeanceLog,
   todayId,
 } from './db'
 import type { QuizHistory } from './quiz'
 import { mergePhrases, normalizePhrases, type SavedPhrase } from './phrases'
 import { mergeConj, normalizeConj, type ConjState } from './conj/srs'
+import { mergeLog, normalizeLog, type SeanceLog } from './seanceReward'
 import type { AnkiLibrary, Entry, Settings, WeeklyReview } from './types'
 
 export const BACKUP_EVENT = 'nikki-backup'
@@ -43,6 +46,8 @@ export interface BackupFile {
   conj?: ConjState
   /** Banque d'expressions (S4.4). Absente des anciennes sauvegardes. */
   phrases?: SavedPhrase[]
+  /** Jours de séance et autocollants (S7.9). Absents des anciennes sauvegardes. */
+  seanceDays?: SeanceLog
 }
 
 export async function buildBackup(settings: Settings): Promise<BackupFile> {
@@ -57,6 +62,7 @@ export async function buildBackup(settings: Settings): Promise<BackupFile> {
     quiz: await loadQuizHistory().catch(() => ({})),
     conj: await loadConj().catch(() => undefined),
     phrases: await loadPhrases().catch(() => []),
+    seanceDays: await loadSeanceLog().catch(() => ({})),
   }
 }
 
@@ -164,6 +170,8 @@ export async function importBackup(text: string, restoreAnki: boolean): Promise<
   }
   const phrases = normalizePhrases(data.phrases)
   if (phrases.length > 0) await savePhrases(mergePhrases(await loadPhrases(), phrases))
+  const days = normalizeLog(data.seanceDays)
+  if (Object.keys(days).length > 0) await saveSeanceLog(mergeLog(await loadSeanceLog(), days))
   await silenceAchievements()
   return { imported, anki, settings: data.settings }
 }

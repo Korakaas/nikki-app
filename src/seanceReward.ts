@@ -1,0 +1,75 @@
+/*
+  La récompense de fin de séance (S7.8) et le suivi des jours (S7.9). Tout est local.
+  Un jour de séance terminée = un autocollant, un seul, qui ne se perd jamais. Aucune série, aucun jour « manqué ».
+*/
+
+import type { Win } from './seance'
+
+/** Les autocollants à découvrir. La tasse n'en fait pas partie : elle reste le jour de repos. */
+export const STICKERS = ['mikan', 'chat', 'neige', 'moufle', 'tsubaki', 'mochi', 'bonnet', 'lune'] as const
+export type StickerId = (typeof STICKERS)[number]
+
+export const STICKER_FR: Record<StickerId, string> = {
+  mikan: 'Mandarine',
+  chat: 'Chat',
+  neige: 'Bonhomme de neige',
+  moufle: 'Moufle',
+  tsubaki: 'Camélia',
+  mochi: 'Mochi',
+  bonnet: 'Bonnet',
+  lune: 'Lune',
+}
+
+/** Jour (AAAA-MM-JJ) → autocollant gagné ce jour-là. */
+export type SeanceLog = Record<string, StickerId>
+
+const DAY_ID = /^\d{4}-\d{2}-\d{2}$/
+const known = new Set<string>(STICKERS)
+
+export function normalizeLog(raw: unknown): SeanceLog {
+  const out: SeanceLog = {}
+  if (!raw || typeof raw !== 'object') return out
+  for (const [day, sticker] of Object.entries(raw)) {
+    if (DAY_ID.test(day) && typeof sticker === 'string' && known.has(sticker)) out[day] = sticker as StickerId
+  }
+  return out
+}
+
+/** Import d'une sauvegarde : tous les jours des deux côtés ; ce qui est déjà sur le téléphone ne change pas. */
+export function mergeLog(mine: SeanceLog, theirs: SeanceLog): SeanceLog {
+  return { ...theirs, ...mine }
+}
+
+/** Les autocollants du mois de `today`, dans l'ordre des jours. */
+export function monthStickers(log: SeanceLog, today: string): { day: string; sticker: StickerId }[] {
+  const month = today.slice(0, 7)
+  return Object.keys(log)
+    .filter((day) => day.startsWith(month))
+    .sort()
+    .map((day) => ({ day, sticker: log[day] }))
+}
+
+/** Le jour est fait : un autocollant surprise, de préférence pas encore sur la planche du mois. */
+export function addSeanceDay(log: SeanceLog, day: string, rand: () => number = Math.random): { log: SeanceLog; sticker: StickerId; isNew: boolean } {
+  const had = log[day]
+  if (had) return { log, sticker: had, isNew: false }
+  const times = new Map<StickerId, number>(STICKERS.map((s) => [s, 0]))
+  for (const x of monthStickers(log, day)) times.set(x.sticker, (times.get(x.sticker) ?? 0) + 1)
+  const least = Math.min(...times.values())
+  const pool = STICKERS.filter((s) => times.get(s) === least)
+  const sticker = pool[Math.min(pool.length - 1, Math.floor(rand() * pool.length))]
+  return { log: { ...log, [day]: sticker }, sticker, isNew: true }
+}
+
+/** Trois réussites au plus : d'abord ce qui avait été raté avant. */
+export function topWins(wins: Win[]): Win[] {
+  return [...wins.filter((x) => x.again), ...wins.filter((x) => !x.again)].slice(0, 3)
+}
+
+const MONTHS = ['janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet', 'août', 'septembre', 'octobre', 'novembre', 'décembre']
+
+/** « de décembre », « d'avril » : pour « Ta planche … ». */
+export function monthOf(day: string): string {
+  const name = MONTHS[Number(day.slice(5, 7)) - 1]
+  return /^[aeiouyéû]|^août/.test(name) ? `d’${name}` : `de ${name}`
+}

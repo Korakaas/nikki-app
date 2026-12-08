@@ -4,20 +4,24 @@ import { explain, formInfo, judgeAnswer } from '../conj/engine'
 import { conjVerbs } from '../conj/basicVerbs'
 import ConjProgress from './ConjProgress'
 import { answerCard, cardKey, type ConjState, type SessionItem } from '../conj/srs'
-import { loadConj, loadQuizHistory, loadReviews, loadSeance, saveConj, saveQuizHistory, saveSeance, todayId } from '../db'
+import { loadConj, loadQuizHistory, loadReviews, loadSeance, loadSeanceLog, saveConj, saveQuizHistory, saveSeance, saveSeanceLog, todayId } from '../db'
 import { Jp } from '../furigana'
 import { checkFill, type FillQuestion } from '../grammarFill'
 import { recordAnswer as recordQuiz, type QuizHistory } from '../quiz'
 import {
-  finishStage, isFinished, newSeance, nextStage, recordAnswer, STAGES, stageStatus, totalQuestions,
+  addWin, finishStage, isFinished, newSeance, nextStage, recordAnswer, STAGES, stageStatus, totalQuestions,
   type SeanceState, type StageId,
 } from '../seance'
 import { buildStage, planSizes, type SeanceContext, type SeanceQuestion } from '../seanceBuild'
+import { addSeanceDay, type SeanceLog, type StickerId } from '../seanceReward'
+import { winOf } from '../seanceWin'
 import { SITUATION_FR, type Situation } from '../teiru'
 import { transitivityLinks } from '../transitivity'
 import { difficultyOf, type AnkiLibrary, type Entry, type Settings } from '../types'
 import { Expected, FamiliarNote, FaultNote, VerdictLine } from './ConjSession'
 import QuizCard from './QuizCard'
+import SeanceDays from './SeanceDays'
+import SeanceEnd from './SeanceEnd'
 import SelfCheckCard from './SelfCheckCard'
 import Stamp from './Stamp'
 
@@ -428,7 +432,10 @@ export default function Seance({ entries, library, settings, deck }: Props) {
   const [ready, setReady] = useState(false)
   const [state, setStateRaw] = useState<SeanceState | null>(null)
   const stateRef = useRef<SeanceState | null>(null)
-  const [phase, setPhase] = useState<'overview' | 'run'>('overview')
+  const [phase, setPhase] = useState<'overview' | 'run' | 'end'>('overview')
+  const [log, setLog] = useState<SeanceLog>({})
+  const logRef = useRef<SeanceLog>({})
+  const [reward, setReward] = useState<{ sticker: StickerId; isNew: boolean } | null>(null)
   const [questions, setQuestions] = useState<SeanceQuestion[]>([])
   const [qi, setQi] = useState(0)
   const [position, setPosition] = useState(1)
@@ -449,14 +456,24 @@ export default function Seance({ entries, library, settings, deck }: Props) {
     if (next) void saveSeance(next).catch(() => undefined)
   }
 
+  /** Le jour compte : un autocollant, un seul par jour. */
+  function markDay(day: string) {
+    const done = addSeanceDay(logRef.current, day)
+    logRef.current = done.log
+    setLog(done.log)
+    if (done.isNew) void saveSeanceLog(done.log).catch(() => undefined)
+    return done
+  }
+
   useEffect(() => {
     let alive = true
     void (async () => {
-      const [saved, h, c, reviews] = await Promise.all([
+      const [saved, h, c, reviews, days] = await Promise.all([
         loadSeance(today).catch(() => null),
         loadQuizHistory().catch(() => ({}) as QuizHistory),
         verbs.length > 0 ? loadConj().catch(() => null) : Promise.resolve(null),
         loadReviews().catch(() => []),
+        loadSeanceLog().catch(() => ({}) as SeanceLog),
       ])
       if (!alive) return
       history.current = h
@@ -467,6 +484,10 @@ export default function Seance({ entries, library, settings, deck }: Props) {
       const shown = started ? saved : newSeance(today, planSizes(context()))
       stateRef.current = shown
       setStateRaw(shown)
+      logRef.current = days
+      setLog(days)
+      // Séance du jour déjà finie avant cette mise à jour : elle compte aussi.
+      if (started && isFinished(shown)) markDay(today)
       setReady(true)
     })()
     return () => {
@@ -477,7 +498,7 @@ export default function Seance({ entries, library, settings, deck }: Props) {
 
   // Pendant les questions, l'écran est entièrement à la question : la barre d'onglets s'efface.
   useEffect(() => {
-    if (phase !== 'run') return
+    if (phase === 'overview') return
     document.body.classList.add('seance-run')
     return () => document.body.classList.remove('seance-run')
   }, [phase])
@@ -522,6 +543,12 @@ export default function Seance({ entries, library, settings, deck }: Props) {
       setPhase('run')
       return
     }
+    if (s && s.plan.length > 0) {
+      const done = markDay(s.day)
+      setReward({ sticker: done.sticker, isNew: done.isNew })
+      setPhase('end')
+      return
+    }
     setPhase('overview')
   }
 
@@ -540,7 +567,12 @@ export default function Seance({ entries, library, settings, deck }: Props) {
 
   function onAnswer(q: SeanceQuestion, right: boolean) {
     const s = stateRef.current
-    if (s) setState(recordAnswer(s, q.kind))
+    if (s) {
+      // Avant de noter la réponse : l'historique dit encore si elle avait été ratée.
+      const win = right ? winOf(q, history.current, conj.current) : null
+      const counted = recordAnswer(s, q.kind)
+      setState(win ? addWin(counted, win) : counted)
+    }
     if (q.kind === 'conjugation') {
       const base = conj.current
       if (base) {
@@ -582,6 +614,10 @@ export default function Seance({ entries, library, settings, deck }: Props) {
   }
 
   if (!ready) return null
+
+  if (phase === 'end' && state && reward) {
+    return <SeanceEnd day={state.day} wins={state.wins ?? []} log={log} sticker={reward.sticker} isNew={reward.isNew} onClose={() => setPhase('overview')} />
+  }
 
   const total = state ? totalQuestions(state) : 0
   const finished = state !== null && state.plan.length > 0 && isFinished(state)
@@ -680,6 +716,7 @@ export default function Seance({ entries, library, settings, deck }: Props) {
           </span>
         )}
       </header>
+      <SeanceDays today={today} log={log} />
       {state && total === 0 && (
         <p className="fr empty">Pas encore assez de matière pour une séance. Écris une entrée ou importe ton deck Anki.</p>
       )}

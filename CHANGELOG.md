@@ -1,5 +1,11 @@
 # Journal des changements
 
+## Fin de séance et suivi (2026-12-08)
+
+- S7.8 : à la fin de la séance, un écran « お疲れさま » : le tampon claque avec une petite vibration, jusqu'à trois réussites (d'abord ce qui avait été raté avant), un autocollant surprise et la planche du mois. Aucun score. Un seul autocollant par jour. Sans mouvement si le téléphone réduit les animations.
+- S7.9 : en haut d'Exercices, les sept derniers jours (autocollant gagné, tasse de repos, rond vide aujourd'hui) et « N séances ce mois-ci ». Le suivi commence avec cette version (la séance du jour déjà finie compte).
+- Données : sauvegardes en version 2 comme avant, avec un champ facultatif en plus (`seanceDays`) ; les anciennes s'importent comme avant et la clé API n'y est toujours pas. Coût API : 0 €.
+
 ## Thème de décembre : Kotatsu (2026-12-08)
 
 - S14.1 : un moteur de thèmes de saison (couleurs, fond, petit décor ; les textes ne changent pas).

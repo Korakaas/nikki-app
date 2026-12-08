@@ -1,3 +1,4 @@
+import { normalizeLog, type SeanceLog } from './seanceReward'
 import {
   DEFAULT_SETTINGS,
   type AnkiLibrary,
@@ -318,6 +319,18 @@ export async function loadSeance(today: string): Promise<SeanceState | null> {
 
 export async function saveSeance(state: SeanceState): Promise<void> {
   await run(SETTINGS, 'readwrite', (s) => s.put({ key: SEANCE_KEY, state }))
+}
+
+const SEANCE_LOG_KEY = 'seanceLog'
+
+/** Les jours de séance terminée et leur autocollant (S7.8, S7.9). Dans la sauvegarde. */
+export async function loadSeanceLog(): Promise<SeanceLog> {
+  const row = await run<{ days?: unknown } | undefined>(SETTINGS, 'readonly', (s) => s.get(SEANCE_LOG_KEY))
+  return normalizeLog(row?.days)
+}
+
+export async function saveSeanceLog(days: SeanceLog): Promise<void> {
+  await run(SETTINGS, 'readwrite', (s) => s.put({ key: SEANCE_LOG_KEY, days }))
 }
 
 const SPIKE_HANDLE_KEY = 'spike-backup-handle'

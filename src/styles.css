@@ -4369,3 +4369,113 @@ button.seance-hintlink {
   font-size: 0.85rem;
   text-decoration: underline;
 }
+
+/* Fin de séance (S7.8) et suivi des jours (S7.9) */
+.sticker {
+  display: block;
+  flex: none;
+  stroke: #23232b;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.seance .week li.day {
+  cursor: default;
+}
+.day-mark {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 30px;
+}
+.seance-end {
+  text-align: center;
+}
+.seance-end h1 {
+  margin: 0;
+  font-size: 2rem;
+  font-weight: 400;
+}
+.seance-end > p {
+  margin: 0;
+}
+.seance-end-stamp {
+  align-self: center;
+  margin: 14px 0 12px;
+  animation: seance-claque 0.45s ease-in 0.2s both;
+}
+.seance-end h2 {
+  margin: 0;
+  font-size: 1.35rem;
+  text-align: left;
+}
+.seance-wins {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  text-align: left;
+}
+.seance-wins li {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 6px 0;
+  border-bottom: 1px solid var(--rule);
+}
+.seance-win-text {
+  flex: 1;
+  min-width: 0;
+  line-height: 1.35;
+}
+.seance-win-text > span,
+.seance-win-text small {
+  display: block;
+}
+.seance-win-text small {
+  color: var(--pencil);
+}
+.seance-again {
+  border: 1.5px solid currentColor;
+  border-radius: 10px;
+  padding: 0 8px;
+  white-space: nowrap;
+}
+.seance-end > p.seance-new {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  margin-top: 16px;
+  font-size: 1.45rem;
+  animation: seance-monte 0.5s ease-out 0.9s both;
+}
+.seance-board {
+  margin: 12px 0;
+  padding: 8px 12px;
+  border: 1px dashed var(--pencil);
+  border-radius: 12px;
+  text-align: left;
+}
+.seance-board p {
+  margin: 0 0 4px;
+}
+.seance-board div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+@keyframes seance-claque {
+  0% { opacity: 0; transform: scale(2.4); }
+  70% { opacity: 1; transform: scale(0.92); }
+  100% { transform: scale(1); }
+}
+@keyframes seance-monte {
+  0% { opacity: 0; transform: translateY(24px) scale(0.6); }
+  100% { opacity: 1; transform: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .seance-end-stamp,
+  .seance-end > p.seance-new {
+    animation: none;
+  }
+}
