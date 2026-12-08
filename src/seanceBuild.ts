@@ -3,6 +3,7 @@
   On réutilise les constructeurs des exercices existants ; ici on ne fait que les brancher sur le parcours.
 */
 
+import { adjectiveFaults } from './conj/adjFaults'
 import { buildAdjectiveDrill, type AdjItem } from './conj/adjectives'
 import { journalFaults } from './conj/faults'
 import { buildSession, GROUP_FORM, type ConjState, type SessionItem } from './conj/srs'
@@ -57,7 +58,10 @@ export function buildStage(id: StageId, count: number, ctx: SeanceContext): Sean
         .map((item) => ({ kind: 'conjugation' as const, item }))
     }
     case 'adjective':
-      return buildAdjectiveDrill(ctx.history, count, rand, ctx.now).map((item) => ({ kind: 'adjective' as const, item }))
+      return buildAdjectiveDrill(ctx.history, count, rand, ctx.now, adjectiveFaults(ctx.entries)).map((item) => ({
+        kind: 'adjective' as const,
+        item,
+      }))
     case 'particle':
       return buildParticleDrill(ctx.entries, ctx.history, count, rand, ctx.now).map((question) => ({
         kind: 'particle' as const,
@@ -97,7 +101,7 @@ function toReview(id: StageId, list: SeanceQuestion[], ctx: SeanceContext): numb
     case 'conjugation':
       return list.filter((q) => q.kind === 'conjugation' && (q.item.fault || !q.item.fresh)).length
     case 'adjective':
-      return list.filter((q) => q.kind === 'adjective' && missed(ctx.history, q.item.key)).length
+      return list.filter((q) => q.kind === 'adjective' && (q.item.fault || missed(ctx.history, q.item.key))).length
     case 'particle':
     case 'transitivity':
     case 'teiru':

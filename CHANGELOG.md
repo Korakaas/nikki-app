@@ -1,5 +1,9 @@
 # Journal des changements
 
+## Fautes d'adjectifs reprises en exercice (2026-12-08)
+
+- S9.7 : quand une correction relève une faute de conjugaison sur un adjectif de la liste (négatif, passé, passé négatif, て, adverbe), la question passe en tête de l'étape « Adjectifs » de la séance du jour, avec la mention « tirée de ton journal ». Après ta réponse, ce que tu avais écrit est rappelé (sans être coupé, ici comme pour les verbes). Une fois répondue, elle suit le rythme normal. En cas de doute, la faute est ignorée. Aucune donnée nouvelle. Coût API : 0 €.
+
 ## Date sur deux lignes (2026-12-07)
 
 - S18.27 : en tête de la page Écrire, « 12月7日 » sur une ligne et le jour de la semaine en dessous, plus petit. Le mot n'est plus coupé, même avec le texte agrandi ou l'année affichée. Données inchangées. Coût API : 0 €.

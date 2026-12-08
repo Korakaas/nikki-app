@@ -222,7 +222,7 @@ function AdjCard({
   const needsRetype = result === false && !retyped
   return (
     <div className="seance-card">
-      <p className="fr quiz-count">Adjectifs</p>
+      <p className="fr quiz-count">Adjectifs{item.fault ? ' · tirée de ton journal' : ''}</p>
       <div className="seance-mid">
         <span className="seance-verb" lang="ja">
           {adj.ja}
@@ -288,6 +288,7 @@ function AdjCard({
             )}
           </p>
           <p className="fix-why fr">{explainAdj(adj, form)}</p>
+          <FaultNote fault={item.fault} />
           {needsRetype ? (
             <Retype check={(raw) => judgeAdj(adj, form, raw) === 'right'} onDone={() => setRetyped(true)} />
           ) : (

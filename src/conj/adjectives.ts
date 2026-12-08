@@ -157,6 +157,18 @@ export interface AdjItem {
   adj: Adjective
   form: AdjFormId
   key: string
+  /** Question tirée de ton journal (S9.7) : le jour de l'entrée et ce que tu avais écrit. */
+  fault?: { entryId: string; original: string }
+}
+
+/** Faute de conjugaison relevée dans une entrée sur un adjectif de la liste (voir adjFaults.ts). */
+export interface AdjFault {
+  adj: Adjective
+  form: AdjFormId
+  entryId: string
+  original: string
+  /** Moment de la correction qui l'a relevée. */
+  at: number
 }
 
 export const adjKey = (a: Adjective, form: AdjFormId) => `adj|${a.ja}|${a.reading}|${form}`
@@ -164,7 +176,7 @@ export const adjKey = (a: Adjective, form: AdjFormId) => `adj|${a.ja}|${a.readin
 const DAY = 86_400_000
 
 /**
- * Les questions d'adjectifs : celles que tu as ratées reviennent d'abord (les plus anciennes en premier), puis un tirage
+ * Les questions d'adjectifs : d'abord les fautes de ton journal pas encore retravaillées (S9.7), puis celles que tu as ratées reviennent d'abord (les plus anciennes en premier), puis un tirage
  * au hasard qui laisse de côté ce qui vient d'être réussi ; jamais deux fois le même adjectif dans une série.
  */
 export function buildAdjectiveDrill(
@@ -172,6 +184,7 @@ export function buildAdjectiveDrill(
   count: number,
   rand: () => number = Math.random,
   now: number = Date.now(),
+  faults: AdjFault[] = [],
 ): AdjItem[] {
   const all: AdjItem[] = []
   for (const adj of ADJECTIVES) for (const f of ADJ_FORMS) all.push({ adj, form: f.id, key: adjKey(adj, f.id) })
@@ -182,6 +195,13 @@ export function buildAdjectiveDrill(
     used.add(item.adj.ja + item.adj.reading)
   }
   const free = (item: AdjItem) => !history[item.key]?.hidden && !used.has(item.adj.ja + item.adj.reading)
+
+  // `faults` arrive de la plus récente à la plus ancienne ; une réponse donnée depuis la correction la classe.
+  for (const f of faults) {
+    if (chosen.length >= count) break
+    const item = { adj: f.adj, form: f.form, key: adjKey(f.adj, f.form), fault: { entryId: f.entryId, original: f.original } }
+    if (free(item) && (history[item.key]?.last ?? 0) < f.at) take(item)
+  }
 
   const missed = all
     .filter((i) => free(i) && (history[i.key]?.wrong ?? 0) > (history[i.key]?.right ?? 0))

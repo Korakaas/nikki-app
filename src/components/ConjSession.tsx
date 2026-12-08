@@ -80,7 +80,7 @@ export function FaultNote({ fault }: { fault: SessionItem['fault'] }) {
   return (
     <p className="fix-why fr">
       Le {formatDayFr(fault.entryId)}, tu avais écrit :{' '}
-      <span lang="ja" className="red-ink">
+      <span lang="ja" className="red-ink fault-original">
         {fault.original}
       </span>
     </p>

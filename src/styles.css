@@ -164,6 +164,11 @@ body {
 }
 
 /* S18.27 : la date sur deux lignes, le jour de la semaine ne se coupe jamais. */
+/* Ce que tu avais écrit passe d'un bloc à la ligne suivante, sans être coupé (S9.7). */
+.fault-original {
+  display: inline-block;
+}
+
 .date-day,
 .date-week {
   display: block;

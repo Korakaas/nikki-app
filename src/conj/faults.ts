@@ -47,7 +47,7 @@ function endsForm(form: FormId, text: string, end: number): boolean {
 }
 
 /** Partie du texte corrigé qui diffère de ce qui avait été écrit : [début, fin]. */
-function changedRange(original: string, corrected: string): [number, number] {
+export function changedRange(original: string, corrected: string): [number, number] {
   const shortest = Math.min(original.length, corrected.length)
   let head = 0
   while (head < shortest && original[head] === corrected[head]) head++
