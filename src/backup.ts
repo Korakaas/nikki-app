@@ -8,6 +8,7 @@ import {
   loadQuizHistory,
   loadReviews,
   loadSeanceLog,
+  loadEntryRewards,
   saveAchievementStore,
   saveAnki,
   saveBackupInfo,
@@ -17,6 +18,7 @@ import {
   saveQuizHistory,
   saveReviews,
   saveSeanceLog,
+  saveEntryRewards,
   todayId,
 } from './db'
 import type { QuizHistory } from './quiz'
@@ -48,6 +50,8 @@ export interface BackupFile {
   phrases?: SavedPhrase[]
   /** Jours de séance et autocollants (S7.9). Absents des anciennes sauvegardes. */
   seanceDays?: SeanceLog
+  /** Autocollants gagnés avec les entrées (S7.10). Absents des anciennes sauvegardes. */
+  entryRewards?: SeanceLog
 }
 
 export async function buildBackup(settings: Settings): Promise<BackupFile> {
@@ -63,6 +67,7 @@ export async function buildBackup(settings: Settings): Promise<BackupFile> {
     conj: await loadConj().catch(() => undefined),
     phrases: await loadPhrases().catch(() => []),
     seanceDays: await loadSeanceLog().catch(() => ({})),
+    entryRewards: await loadEntryRewards().catch(() => ({})),
   }
 }
 
@@ -132,6 +137,8 @@ export async function importBackup(text: string, restoreAnki: boolean): Promise<
     saveAchievementStore({ ...(await loadAchievementStore().catch(() => ({ unlocked: {}, seeded: false }))), seeded: false }).catch(
       () => undefined,
     )
+  const rewards = normalizeLog(data.entryRewards)
+  if (Object.keys(rewards).length > 0) await saveEntryRewards(mergeLog(await loadEntryRewards(), rewards))
   await silenceAchievements()
   const existing = new Map((await listEntries()).map((e) => [e.id, e]))
   let imported = 0

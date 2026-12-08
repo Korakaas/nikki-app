@@ -4601,3 +4601,57 @@ button.memo-go {
   white-space: nowrap;
   font-size: 0.9rem;
 }
+
+/* L'autocollant de l'entrée (S7.10) */
+.entry-reward {
+  position: fixed;
+  inset: 0;
+  z-index: 15;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  background: rgba(40, 38, 34, 0.4);
+}
+.entry-reward-sheet {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 480px;
+  max-height: 100%;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 22px 22px calc(22px + env(safe-area-inset-bottom, 0px));
+  border-radius: 22px 22px 0 0;
+  background: var(--paper);
+  color: var(--ink);
+  text-align: center;
+  animation: entry-monte 0.35s ease-out both;
+}
+.entry-reward-sheet > p {
+  margin: 0;
+}
+.entry-reward-sheet b,
+.entry-reward-sheet p span {
+  display: block;
+}
+.entry-reward-sheet b {
+  font-size: 1.5rem;
+}
+.entry-reward-sheet > button {
+  flex: none;
+}
+.entry-reward-sticker {
+  align-self: center;
+  animation: seance-claque 0.45s ease-in 0.35s both;
+}
+@keyframes entry-monte {
+  0% { transform: translateY(100%); }
+  100% { transform: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .entry-reward-sheet,
+  .entry-reward-sticker {
+    animation: none;
+  }
+}

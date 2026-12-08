@@ -1,5 +1,11 @@
 # Journal des changements
 
+## Un autocollant pour chaque entrée (2026-12-08)
+
+- S7.10 : toucher « Corriger » donne un autocollant, même sans réseau. Il monte du bas de l'écran avec la planche du mois, sans retarder la correction. Un seul par entrée : « Corriger de nouveau » n'en redonne pas, et les entrées déjà corrigées avant cette version n'en donnent pas après coup.
+- La planche du mois réunit les autocollants des entrées et des séances (deux par jour au plus).
+- Données : un champ facultatif en plus dans la sauvegarde (`entryRewards`) ; les anciennes sauvegardes s'importent comme avant et la clé API n'y est toujours pas. Coût API : 0 €.
+
 ## Qui fait pour qui, et onglet Mémos (2026-12-08)
 
 - S8.5 : une nouvelle étape dans la séance du jour, « Qui fait pour qui ? » (てあげる / てくれる / てもらう), avec 34 questions : la même scène des deux côtés, le bon verbe, demander poliment ou corriger une phrase. Une erreur montre qui agit et qui en profite ; la question revient dès le lendemain. Elle apparaît à partir de la prochaine séance composée.

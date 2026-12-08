@@ -6,11 +6,13 @@ import { earnedStamp } from '../stamps'
 import CorrectionView from '../components/CorrectionView'
 import Decor from '../components/Decor'
 import HelpSheet from '../components/HelpSheet'
+import EntryReward from '../components/EntryReward'
+import { addEntryDay, monthBoard, type BoardItem, type StickerId } from '../seanceReward'
 import Chevron from '../components/Chevron'
 import FormatBlock from '../components/FormatBlock'
 import WeekStrip from '../components/WeekStrip'
 import { ENTRY_UPDATED, isRunning, runCorrection } from '../corrector'
-import { getEntry, listEntries, loadAnki, loadReviews, saveEntry, todayId } from '../db'
+import { getEntry, listEntries, loadAnki, loadEntryRewards, loadReviews, loadSeanceLog, saveEntry, saveEntryRewards, todayId } from '../db'
 import { addDays, countChars, splitDateJa } from '../format'
 import { formatOfDay } from '../formats'
 import { situationFor, type Situation } from '../prompts/situations'
@@ -75,6 +77,7 @@ export default function WritePage({ id, onChangeDay, settings, onOpenSettings }:
   // Les amorces ne s'affichent que si on les demande (bouton « Amorces »), jamais d'elles-mêmes.
   const [showStarters, setShowStarters] = useState(false)
   const [showHelp, setShowHelp] = useState(false)
+  const [reward, setReward] = useState<{ sticker: StickerId; items: BoardItem[] } | null>(null)
   const [continueOpen, setContinueOpen] = useState(false)
   const swipe = useRef<{ x: number; y: number; t: number } | null>(null)
 
@@ -359,6 +362,19 @@ export default function WritePage({ id, onChangeDay, settings, onOpenSettings }:
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
+  /** « Corriger » termine l'entrée : son autocollant (S7.10). Un souci ici ne bloque jamais la correction. */
+  async function giveReward(entry: Entry) {
+    try {
+      const [mine, seances] = await Promise.all([loadEntryRewards(), loadSeanceLog()])
+      const won = addEntryDay(mine, seances, entry.id, !!entry.correction)
+      if (!won) return
+      await saveEntryRewards(won.log)
+      setReward({ sticker: won.sticker, items: monthBoard(seances, won.log, entry.id) })
+    } catch {
+      // Pas d'autocollant cette fois-ci ; la correction continue.
+    }
+  }
+
   async function onCorrect() {
     window.clearTimeout(timer.current)
     timer.current = undefined
@@ -372,6 +388,7 @@ export default function WritePage({ id, onChangeDay, settings, onOpenSettings }:
     setMissingKey(false)
 
     const current = entryRef.current
+    if (current) await giveReward(current)
     if (!navigator.onLine) {
       // Pas de réseau : la demande attend la prochaine ouverture connectée.
       if (current) {
@@ -638,6 +655,16 @@ export default function WritePage({ id, onChangeDay, settings, onOpenSettings }:
           </button>
         </div>
       </div>
+      )}
+      {reward && (
+        <EntryReward
+          day={id}
+          today={today}
+          sticker={reward.sticker}
+          items={reward.items}
+          correction={busy ? 'running' : meta.pending ? 'offline' : meta.error ? 'failed' : meta.correction ? 'ready' : 'running'}
+          onClose={() => setReward(null)}
+        />
       )}
       {showHelp && (
         <HelpSheet

@@ -333,6 +333,18 @@ export async function saveSeanceLog(days: SeanceLog): Promise<void> {
   await run(SETTINGS, 'readwrite', (s) => s.put({ key: SEANCE_LOG_KEY, days }))
 }
 
+const ENTRY_REWARD_KEY = 'entryRewards'
+
+/** L'autocollant gagné par l'entrée de chaque jour (S7.10). Dans la sauvegarde. */
+export async function loadEntryRewards(): Promise<SeanceLog> {
+  const row = await run<{ days?: unknown } | undefined>(SETTINGS, 'readonly', (s) => s.get(ENTRY_REWARD_KEY))
+  return normalizeLog(row?.days)
+}
+
+export async function saveEntryRewards(days: SeanceLog): Promise<void> {
+  await run(SETTINGS, 'readwrite', (s) => s.put({ key: ENTRY_REWARD_KEY, days }))
+}
+
 const SPIKE_HANDLE_KEY = 'spike-backup-handle'
 
 /** Essai S16.1 : garde le fichier d'essai choisi (jamais dans la sauvegarde). */

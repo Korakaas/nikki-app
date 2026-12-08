@@ -1,13 +1,14 @@
 import { useEffect } from 'react'
 import { STAGES, type Win } from '../seance'
-import { monthOf, monthStickers, topWins, type SeanceLog, type StickerId } from '../seanceReward'
+import { topWins, type BoardItem, type StickerId } from '../seanceReward'
 import Stamp from './Stamp'
 import Sticker from './Sticker'
+import StickerBoard from './StickerBoard'
 
 interface Props {
   day: string
   wins: Win[]
-  log: SeanceLog
+  items: BoardItem[]
   sticker: StickerId
   /** Faux quand on refait une séance le même jour : pas de second autocollant. */
   isNew: boolean
@@ -15,7 +16,7 @@ interface Props {
 }
 
 /** Le moment de fin de séance (S7.8) : le tampon claque, tes réussites, l'autocollant du jour. Aucun score. */
-export default function SeanceEnd({ day, wins, log, sticker, isNew, onClose }: Props) {
+export default function SeanceEnd({ day, wins, items, sticker, isNew, onClose }: Props) {
   useEffect(() => {
     // Petite secousse quand le tampon se pose (ignorée par les téléphones qui ne savent pas).
     navigator.vibrate?.(40)
@@ -52,14 +53,7 @@ export default function SeanceEnd({ day, wins, log, sticker, isNew, onClose }: P
         <Sticker id={sticker} size={78} />
         <b>{isNew ? 'Nouvel autocollant !' : 'Ton autocollant du jour'}</b>
       </p>
-      <div className="seance-board">
-        <p className="fr muted">Ta planche {monthOf(day)}</p>
-        <div>
-          {monthStickers(log, day).map((x) => (
-            <Sticker key={x.day} id={x.sticker} size={38} />
-          ))}
-        </div>
-      </div>
+      <StickerBoard day={day} items={items} />
       <div className="seance-grow" />
       <button type="button" className="sketch seance-go" onClick={onClose}>
         Fermer
