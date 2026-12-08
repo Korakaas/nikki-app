@@ -6,6 +6,7 @@ import { protectStorage } from './storage'
 import type { Achievement } from './achievements'
 import type { Exercise } from './plan'
 import Celebration from './components/Celebration'
+import { activeSeason } from './themes'
 import { DEFAULT_SETTINGS, paletteOf, type Settings } from './types'
 import WritePage from './pages/WritePage'
 import HistoryPage from './pages/HistoryPage'
@@ -108,6 +109,8 @@ export default function App() {
   }, [checkAchievements])
 
   // Appli restée ouverte pendant la nuit : si on était sur « aujourd'hui », on passe au nouveau jour.
+  // La date du jour : le thème de saison en dépend (S14.3).
+  const [today, setToday] = useState(todayId)
   useEffect(() => {
     let last = todayId()
     const onVisible = () => {
@@ -115,6 +118,7 @@ export default function App() {
       const now = todayId()
       if (now === last) return
       setDay((d) => (d === last ? now : d))
+      setToday(now)
       last = now
     }
     document.addEventListener('visibilitychange', onVisible)
@@ -154,8 +158,8 @@ export default function App() {
     }
   }, [ready, settings])
 
-  // Thème : posé sur <html> (le CSS s'en sert), recopié dans localStorage pour être
-  // appliqué avant l'affichage au prochain lancement, et couleur de la barre du navigateur.
+  // Apparence : clair ou sombre, posé sur <html> (le CSS s'en sert) et recopié dans localStorage
+  // pour être appliqué avant l'affichage au prochain lancement.
   useEffect(() => {
     const root = document.documentElement
     if (settings.theme === 'auto') delete root.dataset.theme
@@ -165,29 +169,43 @@ export default function App() {
     } catch {
       /* stockage indisponible : le thème reste appliqué pour cette session */
     }
-    document.querySelectorAll('meta[data-nikki-theme]').forEach((m) => m.remove())
-    if (settings.theme !== 'auto') {
-      const meta = document.createElement('meta')
-      meta.name = 'theme-color'
-      meta.content = settings.theme === 'dark' ? '#211f1c' : '#f1ecdd'
-      meta.setAttribute('data-nikki-theme', '')
-      document.head.prepend(meta)
-    }
   }, [settings.theme])
 
-  // Palette des pastilles : posée sur <html> (le CSS s'en sert) et recopiée dans localStorage
-  // pour être appliquée avant l'affichage au prochain lancement.
+  // Couleurs : le thème de saison (S14) ou la palette choisie à la main, et la couleur de la barre du navigateur.
+  // On attend les réglages : sinon le thème de saison passerait un instant à la place d'un choix à la main.
+  const season = ready ? activeSeason(settings, today) : null
   useEffect(() => {
+    if (!ready) return
     const root = document.documentElement
-    const palette = paletteOf(settings)
+    const palette = season ? 'matcha' : paletteOf(settings)
+    if (season) root.dataset.season = season.id
+    else delete root.dataset.season
     if (palette === 'matcha') delete root.dataset.palette
     else root.dataset.palette = palette
     try {
       localStorage.setItem('nikki-palette', palette)
+      localStorage.setItem('nikki-season', season?.id ?? '')
     } catch {
-      /* stockage indisponible : la palette reste appliquée pour cette session */
+      /* stockage indisponible : les couleurs restent appliquées pour cette session */
     }
-  }, [settings])
+    const paper = season?.paper ?? { light: '#f1ecdd', dark: '#211f1c' }
+    const metas =
+      settings.theme === 'auto'
+        ? [
+            { content: paper.light, media: '(prefers-color-scheme: light)' },
+            { content: paper.dark, media: '(prefers-color-scheme: dark)' },
+          ]
+        : [{ content: settings.theme === 'dark' ? paper.dark : paper.light, media: '' }]
+    document.querySelectorAll('meta[data-nikki-theme]').forEach((m) => m.remove())
+    for (const { content, media } of metas) {
+      const meta = document.createElement('meta')
+      meta.name = 'theme-color'
+      meta.content = content
+      if (media) meta.media = media
+      meta.setAttribute('data-nikki-theme', '')
+      document.head.prepend(meta)
+    }
+  }, [ready, season, settings])
 
   function updateSettings(next: Settings) {
     setSettings(next)
@@ -199,6 +217,8 @@ export default function App() {
   return (
     <div className="app">
       <main className="content">
+        {/* Décor du thème de saison : invisible sans thème, et muet pour les lecteurs d'écran. */}
+        <div className="season-strip" aria-hidden="true" />
         {tab === 'write' && <BackupReminder settings={settings} />}
         {tab === 'write' && <CapNotice settings={settings} />}
         {tab === 'write' && (

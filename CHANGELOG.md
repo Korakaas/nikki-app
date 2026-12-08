@@ -1,5 +1,12 @@
 # Journal des changements
 
+## Thème de décembre : Kotatsu (2026-12-08)
+
+- S14.1 : un moteur de thèmes de saison (couleurs, fond, petit décor ; les textes ne changent pas).
+- S14.4 : « Kotatsu こたつ » : papier crème chaud, encre mandarine, mandarines en tête de page, en clair comme en sombre. Le rouge de correction ne change pas.
+- S14.3 : le thème du mois s'applique à la première ouverture. Réglages → Couleurs → « De saison » ; Matcha, Fruits ou Canard choisis à la main restent jusqu'au prochain thème du mois (sans thème de janvier, Kotatsu reste).
+- Données : un réglage facultatif en plus (`paletteMonth`) ; les anciennes sauvegardes s'importent comme avant. Coût API : 0 €.
+
 ## Fautes d'adjectifs reprises en exercice (2026-12-08)
 
 - S9.7 : quand une correction relève une faute de conjugaison sur un adjectif de la liste (négatif, passé, passé négatif, て, adverbe), la question passe en tête de l'étape « Adjectifs » de la séance du jour, avec la mention « tirée de ton journal ». Après ta réponse, ce que tu avais écrit est rappelé (sans être coupé, ici comme pour les verbes). Une fois répondue, elle suit le rythme normal. En cas de doute, la faute est ignorée. Aucune donnée nouvelle. Coût API : 0 €.

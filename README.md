@@ -52,9 +52,13 @@ Les anciennes sauvegardes s'importent sans rien changer (pas de champ `stamp` : 
 ### Couleurs et blocs
 
 Chaque section est un bloc au cadre fin et neutre, avec une petite pastille colorée : vert = écrire (題, 書), rose = correction, 3ᵉ couleur = s'entraîner
-(復習, 助詞, 活用, 自他), gris = réglages. Seule la pastille porte la couleur ; le texte reste noir. Réglages → Couleurs propose trois palettes :
-« Matcha et sakura » (par défaut), « Fruits » et « Canard » ; le choix s'applique tout de suite, en clair comme en sombre. Il est gardé dans le
-réglage facultatif `palette` (absent = Matcha), donc les anciennes sauvegardes s'importent sans rien changer. Code : `src/components/Block.tsx`,
+(復習, 助詞, 活用, 自他), gris = réglages. Seule la pastille porte la couleur ; le texte reste noir. Réglages → Couleurs propose « De saison » (par défaut) et trois
+palettes de pastilles : « Matcha et sakura », « Fruits » et « Canard » ; le choix s'applique tout de suite, en clair comme en sombre.
+
+**Thèmes de saison** : « De saison » change le papier, les encres et un petit décor, jamais les textes. Décembre : « Kotatsu こたつ ».
+Un mois sans thème garde le dernier paru. Une palette choisie à la main reste jusqu'au prochain thème du mois. Réglages enregistrés : `palette`
+et `paletteMonth` (facultatifs), donc les anciennes sauvegardes s'importent sans rien changer. Ajouter un mois : une entrée dans
+`src/themes.ts` et un fichier `src/seasons/<id>.css` importé dans `src/main.tsx`. Code : `src/components/Block.tsx`,
 le bleu des anciens écrans a disparu (liens, anneau du jour, notes : encre neutre des palettes) ; variables de couleur au début de `src/styles.css`, application sur `<html data-palette>` dans `index.html` (avant le premier affichage) et `src/App.tsx`.
 
 ## Correction

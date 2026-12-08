@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { emptyLibrary, mergeExport, parseAnkiExport } from '../anki'
 import { backupStatus, canShareFile, exportBackup, importBackup } from '../backup'
-import { clearAnki, listEntries, loadAnki, loadUsage, saveAnki, type UsageLog } from '../db'
+import { clearAnki, listEntries, loadAnki, loadUsage, saveAnki, type UsageLog, todayId } from '../db'
 import Block from '../components/Block'
 import AutoBackupTest from '../components/AutoBackupTest'
 import BudgetBlock from '../components/BudgetBlock'
@@ -10,6 +10,7 @@ import SettingRow from '../components/SettingRow'
 import { VERSION_LABEL } from '../version'
 import { CORRECTIONS_PER_MONTH, correctionCosts } from '../usage'
 import { DIFFICULTIES, difficultyOf, FIX_ORDER_LABEL, fixOrderOf, showLevelsOf, paletteOf, THREAD_LIMIT_MAX, THREAD_LIMIT_MIN, threadLimitOf, type AnkiLibrary, type Difficulty, type FixOrder, type FuriganaFrom, type Palette, type Settings, type Theme } from '../types'
+import { activeSeason, seasonFor } from '../themes'
 
 interface Props {
   settings: Settings
@@ -164,7 +165,7 @@ export default function SettingsPage({ settings, onChange }: Props) {
       }
       // Téléphone neuf (pas encore de clé API) : on reprend aussi les réglages de la sauvegarde.
       if (result.settings && !settings.apiKey) {
-        onChange({ ...settings, ...result.settings, difficulty: difficultyOf(result.settings), apiKey: '' })
+        onChange({ ...settings, paletteMonth: undefined, ...result.settings, difficulty: difficultyOf(result.settings), apiKey: '' })
         parts.push('Réglages restaurés (remets ta clé API).')
       }
       setMessage(parts.join(' '))
@@ -178,7 +179,16 @@ export default function SettingsPage({ settings, onChange }: Props) {
   const fixOrderShort: Record<FixOrder, string> = { errors: 'Erreurs', natural: 'Naturelle', grammar: 'Grammaire' }
   const furiganaShort: Record<FuriganaFrom, string> = { all: 'Tous', N3: 'N3 et plus', N2: 'N2 et plus', N1: 'N1', none: 'Jamais' }
   const themeShort: Record<Theme, string> = { auto: 'Auto', light: 'Clair', dark: 'Sombre' }
-  const paletteLabel = PALETTE_OPTIONS.find((o) => o.value === paletteOf(settings))?.label ?? ''
+  // Couleurs : le thème de saison (S14), ou une des palettes choisie à la main.
+  const today = todayId()
+  const season = activeSeason(settings, today)
+  const monthTheme = seasonFor(Number(today.slice(5, 7)))
+  const colorOptions = [
+    { value: 'saison' as const, demo: monthTheme.id, label: `De saison · ${monthTheme.label}` },
+    ...PALETTE_OPTIONS.map((o) => ({ ...o, demo: o.value })),
+  ]
+  const colors = season ? 'saison' : paletteOf(settings)
+  const paletteLabel = season ? 'De saison' : (PALETTE_OPTIONS.find((o) => o.value === colors)?.label ?? '')
   const enabledDecks = anki ? anki.decks.filter((d) => d.enabled).length : 0
 
   return (
@@ -287,16 +297,16 @@ export default function SettingsPage({ settings, onChange }: Props) {
           </SettingRow>
           <SettingRow id="palette" label="Couleurs" value={paletteLabel} open={isOpen('palette')} onToggle={() => toggleRow('palette')}>
             <div role="radiogroup" aria-label="Couleurs" className="palette-choice">
-              {PALETTE_OPTIONS.map((o) => (
+              {colorOptions.map((o) => (
                 <button
                   key={o.value}
                   type="button"
                   role="radio"
-                  aria-checked={paletteOf(settings) === o.value}
-                  className={paletteOf(settings) === o.value ? 'palette-option on' : 'palette-option'}
-                  onClick={() => patch({ palette: o.value })}
+                  aria-checked={colors === o.value}
+                  className={colors === o.value ? 'palette-option on' : 'palette-option'}
+                  onClick={() => patch({ palette: o.value, paletteMonth: o.value === 'saison' ? undefined : today.slice(0, 7) })}
                 >
-                  <span className="palette-dots" data-demo={o.value} aria-hidden="true">
+                  <span className="palette-dots" data-demo={o.demo} aria-hidden="true">
                     <i />
                     <i />
                     <i />
@@ -306,7 +316,7 @@ export default function SettingsPage({ settings, onChange }: Props) {
                 </button>
               ))}
             </div>
-            <p className="hint">Seule la petite pastille des titres change de couleur.</p>
+            <p className="hint">« De saison » change le papier, les encres et le petit décor ; les trois autres, la petite pastille des titres. Ton choix reste jusqu'au prochain thème du mois.</p>
           </SettingRow>
         </ul>
       </Block>

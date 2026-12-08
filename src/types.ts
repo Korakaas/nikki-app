@@ -44,8 +44,10 @@ export interface Settings {
   furiganaFrom: FuriganaFrom
   /** Apparence : suit le téléphone, ou clair / sombre imposé. */
   theme: Theme
-  /** Couleurs des pastilles (S18.10). Facultatif : absent = Matcha et sakura. */
-  palette?: Palette
+  /** Couleurs choisies : le thème de saison (S14) ou une palette de pastilles (S18.10). Facultatif. */
+  palette?: Palette | 'saison'
+  /** Mois (« AAAA-MM ») où une palette a été choisie à la main : sans lui, le thème de saison s'applique. */
+  paletteMonth?: string
   /** Plafond de dépense mensuel en dollars : sert à la barre et au message doux à 80 %. Rien n'est jamais bloqué. */
   monthlyCap: number
   /** Correction complète (par défaut) ou courte : la faute, sa correction et une phrase d'explication. */
@@ -85,7 +87,7 @@ export const DEFAULT_SETTINGS: Settings = {
   difficulty: 'mixed',
   furiganaFrom: 'N2',
   theme: 'light',
-  palette: 'matcha',
+  palette: 'saison',
   monthlyCap: 2.5,
   correctionMode: 'full',
   threadLimit: 3,

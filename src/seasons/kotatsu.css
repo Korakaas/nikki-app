@@ -1,0 +1,72 @@
+/* S14.4 : décembre, « Kotatsu こたつ » : papier crème chaud, encre mandarine, trois mandarines en tête de page.
+   --green est « l'encre de la date » : ici elle est brun mandarine. Le rouge de correction ne change pas. */
+:root[data-season='kotatsu'] {
+  --paper: #f6ecdc;
+  --rule: #e3d3b8;
+  --rule-soft: #eadcc4;
+  --ink: #2b2320;
+  --pencil: #6a5a4c;
+  --green: #984a05;
+  --tape: #f2cd8f;
+  --block-bg: rgba(255, 255, 255, 0.55);
+
+  --w-fill: #f6ddb6; --w-ink: #8a4a05; --w-ink-d: #f2b66a;
+  --c-fill: #f7d3c4; --c-ink: #a33a26; --c-ink-d: #f2a08e;
+  --t-fill: #e3e4c4; --t-ink: #56611f; --t-ink-d: #c4d08a;
+  --s-fill: #e8ddd0; --s-ink: #5f5146; --s-ink-d: #cdbfae;
+}
+
+/* Version sombre : la même règle deux fois (téléphone en sombre, ou sombre choisi dans les réglages). */
+@media (prefers-color-scheme: dark) {
+  :root[data-season='kotatsu']:not([data-theme='light']) {
+    --paper: #29211b;
+    --rule: #4a3d30;
+    --rule-soft: #3d3228;
+    --ink: #f0e6d6;
+    --pencil: #bcab97;
+    --green: #f2a65a;
+    --tape: #6e4a22;
+    --block-bg: rgba(255, 255, 255, 0.04);
+    --w-ink: var(--w-ink-d); --w-fill: color-mix(in srgb, var(--w-ink-d) 26%, var(--paper));
+    --c-ink: var(--c-ink-d); --c-fill: color-mix(in srgb, var(--c-ink-d) 26%, var(--paper));
+    --t-ink: var(--t-ink-d); --t-fill: color-mix(in srgb, var(--t-ink-d) 26%, var(--paper));
+    --s-ink: var(--s-ink-d); --s-fill: color-mix(in srgb, var(--s-ink-d) 26%, var(--paper));
+  }
+}
+:root[data-season='kotatsu'][data-theme='dark'] {
+  --paper: #29211b;
+  --rule: #4a3d30;
+  --rule-soft: #3d3228;
+  --ink: #f0e6d6;
+  --pencil: #bcab97;
+  --green: #f2a65a;
+  --tape: #6e4a22;
+  --block-bg: rgba(255, 255, 255, 0.04);
+  --w-ink: var(--w-ink-d); --w-fill: color-mix(in srgb, var(--w-ink-d) 26%, var(--paper));
+  --c-ink: var(--c-ink-d); --c-fill: color-mix(in srgb, var(--c-ink-d) 26%, var(--paper));
+  --t-ink: var(--t-ink-d); --t-fill: color-mix(in srgb, var(--t-ink-d) 26%, var(--paper));
+  --s-ink: var(--s-ink-d); --s-fill: color-mix(in srgb, var(--s-ink-d) 26%, var(--paper));
+}
+
+/* Le décor : trois mandarines posées sur un trait, et une dans le coin du format du jour. */
+:root[data-season='kotatsu'] .season-strip {
+  display: block;
+  height: 34px;
+  margin: -14px 0 4px;
+  background:
+    url('./kotatsu-trio.svg') center / 90px 34px no-repeat,
+    linear-gradient(var(--rule), var(--rule)) left bottom 2px / 100% 1.5px no-repeat;
+}
+:root[data-season='kotatsu'] .format-block {
+  position: relative;
+}
+:root[data-season='kotatsu'] .format-block::after {
+  content: '';
+  position: absolute;
+  top: -14px;
+  right: 14px;
+  width: 30px;
+  height: 28px;
+  background: url('./kotatsu-mikan.svg') no-repeat;
+  pointer-events: none;
+}

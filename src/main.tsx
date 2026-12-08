@@ -4,6 +4,7 @@ import App from './App'
 import { requestPersistence } from './db'
 import './fonts/fonts.css'
 import './styles.css'
+import './seasons/kotatsu.css'
 
 void requestPersistence()
 
