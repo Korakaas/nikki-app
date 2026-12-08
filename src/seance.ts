@@ -6,7 +6,7 @@
   s'arrêter à tout moment et reprendre où on en était. Rien n'est noté, rien ne « casse ».
 */
 
-export type StageId = 'conjugation' | 'adjective' | 'particle' | 'transitivity' | 'teiru' | 'errors' | 'point'
+export type StageId = 'conjugation' | 'adjective' | 'particle' | 'transitivity' | 'teiru' | 'yarimorai' | 'errors' | 'point'
 
 /** Les étapes, dans l'ordre du parcours. */
 export const STAGES: { id: StageId; ja: string; fr: string }[] = [
@@ -15,6 +15,7 @@ export const STAGES: { id: StageId; ja: string; fr: string }[] = [
   { id: 'particle', ja: '助詞', fr: 'Particules' },
   { id: 'transitivity', ja: '自他', fr: 'Transitif / intransitif' },
   { id: 'teiru', ja: '状態', fr: 'ている / てある' },
+  { id: 'yarimorai', ja: '授受', fr: 'Qui fait pour qui ?' },
   { id: 'errors', ja: '誤り', fr: 'Tes erreurs' },
   { id: 'point', ja: '練', fr: 'Point du jour' },
 ]

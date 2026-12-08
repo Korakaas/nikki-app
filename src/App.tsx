@@ -13,16 +13,18 @@ import HistoryPage from './pages/HistoryPage'
 import SettingsPage from './pages/SettingsPage'
 import StatsPage from './pages/StatsPage'
 import PracticePage from './pages/PracticePage'
+import MemoPage from './pages/MemoPage'
 import BackupReminder from './components/BackupReminder'
 import CapNotice from './components/CapNotice'
 
-type Tab = 'write' | 'history' | 'stats' | 'practice' | 'settings'
+type Tab = 'write' | 'history' | 'stats' | 'practice' | 'memos' | 'settings'
 
 const TABS: { id: Tab; ja: string; fr: string }[] = [
   { id: 'write', ja: '書く', fr: 'Écrire' },
   { id: 'history', ja: '記録', fr: 'Historique' },
   { id: 'stats', ja: '統計', fr: 'Stats' },
   { id: 'practice', ja: '練習', fr: 'Exercices' },
+  { id: 'memos', ja: 'メモ', fr: 'Mémos' },
   { id: 'settings', ja: '設定', fr: 'Réglages' },
 ]
 
@@ -249,6 +251,7 @@ export default function App() {
         {tab === 'practice' && (
           <PracticePage settings={settings} focus={exercise} onFocused={clearExercise} />
         )}
+        {tab === 'memos' && <MemoPage settings={settings} />}
         {tab === 'settings' && (
           <SettingsPage settings={settings} onChange={updateSettings} />
         )}

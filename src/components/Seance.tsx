@@ -17,13 +17,16 @@ import { addSeanceDay, type SeanceLog, type StickerId } from '../seanceReward'
 import { winOf } from '../seanceWin'
 import { SITUATION_FR, type Situation } from '../teiru'
 import { transitivityLinks } from '../transitivity'
+import { ymKey } from '../yarimorai'
 import { difficultyOf, type AnkiLibrary, type Entry, type Settings } from '../types'
 import { Expected, FamiliarNote, FaultNote, VerdictLine } from './ConjSession'
 import QuizCard from './QuizCard'
+import Retype from './Retype'
 import SeanceDays from './SeanceDays'
 import SeanceEnd from './SeanceEnd'
 import SelfCheckCard from './SelfCheckCard'
 import Stamp from './Stamp'
+import YarimoraiCard from './YarimoraiCard'
 
 interface Props {
   entries: Entry[]
@@ -34,47 +37,6 @@ interface Props {
 }
 
 const STAGE_FR: Record<StageId, string> = Object.fromEntries(STAGES.map((s) => [s.id, s.fr])) as Record<StageId, string>
-
-/** Après une mauvaise réponse : on retape la bonne pour la retenir. « Passer » reste toujours possible. */
-function Retype({ check, onDone }: { check: (raw: string) => boolean; onDone: () => void }) {
-  const [typed, setTyped] = useState('')
-  const [tried, setTried] = useState(false)
-  return (
-    <form
-      className="seance-retype"
-      onSubmit={(e) => {
-        e.preventDefault()
-        if (check(typed)) onDone()
-        else setTried(true)
-      }}
-    >
-      <label className="fr" htmlFor="seance-retype">
-        Retape la bonne réponse pour la retenir
-      </label>
-      <input
-        id="seance-retype"
-        className="conj-input"
-        lang="ja"
-        autoCapitalize="off"
-        autoCorrect="off"
-        autoComplete="off"
-        spellCheck={false}
-        enterKeyHint="done"
-        value={typed}
-        onChange={(e) => setTyped(e.target.value)}
-      />
-      {tried && <p className="fr fix-why">Pas tout à fait : regarde la réponse juste au-dessus.</p>}
-      <div className="actions">
-        <button type="submit" className="sketch primary" disabled={typed.trim() === ''}>
-          Vérifier
-        </button>
-        <button type="button" className="link" onClick={onDone}>
-          Passer
-        </button>
-      </div>
-    </form>
-  )
-}
 
 /** Mot + forme demandée, avec un indice sur demande (lecture, sens, nom de la forme). */
 function ConjCard({
@@ -595,7 +557,9 @@ export default function Seance({ entries, library, settings, deck }: Props) {
           ? q.question.key
           : q.kind === 'adjective'
             ? q.item.key
-            : q.question.item.key
+            : q.kind === 'yarimorai'
+              ? ymKey(q.item)
+              : q.question.item.key
     history.current = recordQuiz(history.current, key, right)
     void saveQuizHistory(history.current).catch(() => undefined)
   }
@@ -638,6 +602,8 @@ export default function Seance({ entries, library, settings, deck }: Props) {
       card = <AdjCard key={`${position}-${q.item.key}`} item={q.item} onAnswer={(r) => onAnswer(q, r)} onNext={next} nextLabel={nextLabel} />
     } else if (q.kind === 'point') {
       card = <FillCard key={`${position}-${q.question.key}`} question={q.question} furigana={furigana} onAnswer={(r) => onAnswer(q, r)} onNext={next} nextLabel={nextLabel} />
+    } else if (q.kind === 'yarimorai') {
+      card = <YarimoraiCard key={`${position}-${q.item.id}`} item={q.item} furigana={furigana} onAnswer={(r) => onAnswer(q, r)} onNext={next} nextLabel={nextLabel} />
     } else if (q.kind === 'errors') {
       card = (
         <SelfCheckCard

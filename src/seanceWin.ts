@@ -7,6 +7,7 @@ import { plainText } from './furigana'
 import type { QuizHistory } from './quiz'
 import type { Win } from './seance'
 import type { SeanceQuestion } from './seanceBuild'
+import { ymKey, ymSentence } from './yarimorai'
 
 /** À appeler avec l'historique d'AVANT la réponse. */
 export function winOf(q: SeanceQuestion, history: QuizHistory, conj: ConjState | null): Win | null {
@@ -23,6 +24,8 @@ export function winOf(q: SeanceQuestion, history: QuizHistory, conj: ConjState |
     }
     case 'adjective':
       return win(conjugateAdj(q.item.adj, q.item.form).ja, missed(q.item.key))
+    case 'yarimorai':
+      return win(plainText(ymSentence(q.item)), missed(ymKey(q.item)))
     case 'errors':
       return win(q.fault.correctPlain, missed(q.fault.key))
     case 'point':

@@ -1,5 +1,12 @@
 # Journal des changements
 
+## Qui fait pour qui, et onglet Mémos (2026-12-08)
+
+- S8.5 : une nouvelle étape dans la séance du jour, « Qui fait pour qui ? » (てあげる / てくれる / てもらう), avec 34 questions : la même scène des deux côtés, le bon verbe, demander poliment ou corriger une phrase. Une erreur montre qui agit et qui en profite ; la question revient dès le lendemain. Elle apparaît à partir de la prochaine séance composée.
+- S8.6 : un onglet « Mémos » avec trois fiches : てあげる / てくれる / てもらう, transitif / intransitif, conjugaison selon le groupe. La première lance aussi une série de 5 questions.
+- Barre du bas : six onglets, texte un peu plus petit pour que rien ne passe à la ligne.
+- Données : les réponses rejoignent l'historique des exercices (déjà dans la sauvegarde) ; les anciennes sauvegardes s'importent comme avant et la clé API n'y est toujours pas. Coût API : 0 €.
+
 ## Fin de séance et suivi (2026-12-08)
 
 - S7.8 : à la fin de la séance, un écran « お疲れさま » : le tampon claque avec une petite vibration, jusqu'à trois réussites (d'abord ce qui avait été raté avant), un autocollant surprise et la planche du mois. Aucun score. Un seul autocollant par jour. Sans mouvement si le téléphone réduit les animations.

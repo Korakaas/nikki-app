@@ -4479,3 +4479,125 @@ button.seance-hintlink {
     animation: none;
   }
 }
+
+/* Qui fait pour qui (S8.5) */
+.ym-fr {
+  margin: 10px 0 4px;
+  font-size: 1.15rem;
+}
+.ym-lines {
+  text-align: left;
+}
+.ym-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  column-gap: 3px;
+  row-gap: 8px;
+  margin: 8px 0;
+  font-size: 1.2rem;
+  line-height: 1.8;
+}
+.ym-end {
+  white-space: nowrap;
+}
+.ym-num {
+  color: var(--pencil);
+}
+input.ym-slot {
+  min-height: 46px;
+  padding: 4px 2px;
+  border: 0;
+  border-bottom: 2px solid var(--ink);
+  border-radius: 0;
+  background: var(--t-fill, transparent);
+  color: var(--ink);
+  font: inherit;
+  text-align: center;
+}
+input.ym-slot.particle {
+  width: 2.3em;
+}
+input.ym-slot.ending {
+  width: 4.8em;
+}
+.ym-who {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  margin: 8px 0;
+  padding: 8px 12px;
+  border: 1.5px dashed var(--rule);
+  border-radius: 12px;
+}
+.ym-person {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+.ym-person b {
+  font-size: 1.25rem;
+  font-weight: 600;
+}
+.ym-person small {
+  color: var(--pencil);
+}
+.ym-arrow {
+  font-size: 1.8rem;
+  color: var(--t-ink);
+}
+
+/* Onglet Mémos (S8.6) */
+.memo {
+  line-height: 1.55;
+}
+.memo h3 {
+  margin: 18px 0 6px;
+  font-size: 1.1rem;
+}
+.memo ul,
+.memo ol {
+  padding-left: 1.3em;
+  margin: 6px 0;
+}
+.memo li {
+  margin-bottom: 4px;
+}
+.memo-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+.memo-table th,
+.memo-table td {
+  padding: 6px 4px;
+  border-bottom: 1px solid var(--rule);
+  text-align: left;
+  vertical-align: top;
+}
+.memo-table td:first-child {
+  white-space: nowrap;
+}
+.memo-table th {
+  color: var(--pencil);
+  font-weight: 400;
+}
+button.memo-go {
+  width: 100%;
+  margin-top: 14px;
+}
+
+/* Six onglets (S8.6) : rien ne passe à la ligne à la largeur d'un S25. */
+.tab {
+  min-width: 0;
+}
+.tab-ja {
+  white-space: nowrap;
+  padding: 0 0.2em;
+  font-size: 1.15rem;
+  letter-spacing: 0;
+}
+.tab-fr {
+  white-space: nowrap;
+  font-size: 0.9rem;
+}
