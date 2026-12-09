@@ -1,5 +1,10 @@
 # Journal des changements
 
+## 24 autocollants différents (2026-12-09)
+
+- S7.11 : 16 nouveaux dessins d'hiver (kotatsu, taiyaki, patate douce, marmite, daruma, sapin, étoile, cadeau, cloche, flocon, pingouin, shiba, lapin de neige, écharpe, bougie, théière) en plus des 8 déjà là. Les 24 premiers autocollants du mois (entrées et séances ensemble) sont tous différents, puis ils reviennent à égalité.
+- Données : rien ne change dans la sauvegarde ; les autocollants déjà gagnés restent les mêmes. Coût API : 0 €.
+
 ## Un autocollant pour chaque entrée (2026-12-08)
 
 - S7.10 : toucher « Corriger » donne un autocollant, même sans réseau. Il monte du bas de l'écran avec la planche du mois, sans retarder la correction. Un seul par entrée : « Corriger de nouveau » n'en redonne pas, et les entrées déjà corrigées avant cette version n'en donnent pas après coup.

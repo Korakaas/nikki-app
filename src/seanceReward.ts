@@ -6,7 +6,11 @@
 import type { Win } from './seance'
 
 /** Les autocollants à découvrir. La tasse n'en fait pas partie : elle reste le jour de repos. */
-export const STICKERS = ['mikan', 'chat', 'neige', 'moufle', 'tsubaki', 'mochi', 'bonnet', 'lune'] as const
+export const STICKERS = [
+  'mikan', 'chat', 'neige', 'moufle', 'tsubaki', 'mochi', 'bonnet', 'lune',
+  // S7.11 : 16 dessins d'hiver de plus (décembre).
+  'kotatsu', 'taiyaki', 'yakiimo', 'nabe', 'daruma', 'sapin', 'etoile', 'cadeau', 'cloche', 'flocon', 'pingouin', 'shiba', 'lapin', 'echarpe', 'bougie', 'theiere',
+] as const
 export type StickerId = (typeof STICKERS)[number]
 
 export const STICKER_FR: Record<StickerId, string> = {
@@ -18,6 +22,22 @@ export const STICKER_FR: Record<StickerId, string> = {
   mochi: 'Mochi',
   bonnet: 'Bonnet',
   lune: 'Lune',
+  kotatsu: 'Kotatsu',
+  taiyaki: 'Taiyaki',
+  yakiimo: 'Patate douce grillée',
+  nabe: 'Marmite',
+  daruma: 'Daruma',
+  sapin: 'Sapin',
+  etoile: 'Étoile',
+  cadeau: 'Cadeau',
+  cloche: 'Cloche',
+  flocon: 'Flocon',
+  pingouin: 'Pingouin',
+  shiba: 'Shiba',
+  lapin: 'Lapin de neige',
+  echarpe: 'Écharpe',
+  bougie: 'Bougie',
+  theiere: 'Théière',
 }
 
 /** Jour (AAAA-MM-JJ) → autocollant gagné ce jour-là. */
