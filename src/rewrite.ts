@@ -11,6 +11,17 @@ export function applyFixes(correction: Pick<Correction, 'sourceText' | 'errors'>
   return text
 }
 
+/**
+ * Compare ta réécriture à la version plus naturelle (celle que tu viens de lire : elle répare aussi les fautes
+ * de frappe) et à ton texte avec les seules fautes relevées ; on garde la comparaison la plus favorable.
+ */
+export function rewriteDiff(typed: string, correction: Pick<Correction, 'sourceText' | 'errors' | 'natural'>): DiffPart[] {
+  const targets = [plainText(correction.natural ?? ''), applyFixes(correction)].map(squash).filter(Boolean)
+  const misses = (parts: DiffPart[]) => parts.reduce((n, p) => n + (p.type === 'same' ? 0 : [...p.text].length), 0)
+  const diffs = targets.map((target) => diffChars(squash(typed), target))
+  return diffs.reduce((best, d) => (misses(d) < misses(best) ? d : best))
+}
+
 /** Pour comparer : largeur normalisée, sans espaces ni ponctuation. */
 export function squash(text: string): string {
   return text

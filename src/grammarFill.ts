@@ -103,13 +103,33 @@ export function blankOf(p: FillPoint): FillQuestion | null {
 }
 
 function normalize(s: string): string {
-  return s.normalize('NFKC').replace(/\s+/g, '').replace(/[。.]$/, '')
+  return s.normalize('NFKC').replace(/[\s。、,.!?]+/g, '')
 }
 
-/** La réponse tapée est bonne si elle est identique, en kana (les kanji de la phrase restent affichés). */
+/**
+ * La réponse est bonne si c'est le texte du trou. On accepte aussi qu'elle soit recopiée avec ce qui l'entoure
+ * dans la phrase (« 見 » juste avant le trou, ou la phrase entière), en kanji comme en kana.
+ */
 export function checkFill(q: FillQuestion, typed: string): boolean {
   const clean = normalize(typed)
-  return clean !== '' && q.answers.some((a) => normalize(a) === clean)
+  if (clean === '') return false
+  const answers = q.answers.map(normalize)
+  if (answers.includes(clean)) return true
+  const [left = '', right = ''] = q.frame.split(BLANK)
+  const spellings = (markup: string) => {
+    const segments = parseMarkup(markup)
+    return [plainText(markup), segments.map((s) => (s.type === 'text' ? s.text : s.reading)).join('')].map(normalize)
+  }
+  const befores = spellings(left)
+  const afters = spellings(right)
+  return answers.some((answer) => {
+    for (let at = clean.indexOf(answer); at >= 0; at = clean.indexOf(answer, at + 1)) {
+      const head = clean.slice(0, at)
+      const tail = clean.slice(at + answer.length)
+      if (befores.some((b) => b.endsWith(head)) && afters.some((a) => a.startsWith(tail))) return true
+    }
+    return false
+  })
 }
 
 const LEVELS: Record<Difficulty, ('N4' | 'N3' | 'N2')[]> = {

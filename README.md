@@ -210,7 +210,7 @@ Sous chaque question du quiz, des exercices et de la révision éclair : « Reti
 
 ### Réécrire sans regarder
 
-Sous la correction : tu retapes ton texte corrigé de mémoire, l'appli compare caractère par caractère (ponctuation ignorée) et marque en rouge ce qui est faux, en vert ce qu'il fallait écrire (`src/rewrite.ts`).
+Sous la correction : tu retapes ton texte corrigé de mémoire, l'appli compare caractère par caractère (ponctuation ignorée) et marque en rouge ce qui est faux, en vert ce qu'il fallait écrire (`src/rewrite.ts`). La comparaison se fait aussi avec la version plus naturelle (la plus favorable des deux l'emporte) : une faute de frappe corrigée n'est pas comptée.
 
 ### Entrées non corrigées
 
@@ -230,7 +230,7 @@ Les textes du format du jour sont dans `src/prompts/situations.ts` (une banque p
 
 ### Point du jour (phrases à trous)
 
-Exercices → « Point du jour » : trois phrases d'exemple dont le passage de grammaire est caché, à écrire au clavier japonais. Les points viennent de la liste intégrée (selon la difficulté), de ton deck Anki et du point visé par le bilan. Le sens du point est donné en français ; « Indice » montre le point ; « Passer » n'enregistre rien. Les erreurs reviennent un autre jour (« À revoir ») dans l'historique des exercices, sans note ni série. Aucun appel à l'API.
+Exercices → « Point du jour » : trois phrases d'exemple dont le passage de grammaire est caché, à écrire au clavier japonais. Les points viennent de la liste intégrée (selon la difficulté), de ton deck Anki et du point visé par le bilan. Le sens du point est donné en français ; « Indice » montre le point ; « Passer » n'enregistre rien. Les erreurs reviennent un autre jour (« À revoir ») dans l'historique des exercices, sans note ni série. Aucun appel à l'API. La réponse est aussi acceptée recopiée avec ce qui entoure le trou, jusqu'à la phrase entière.
 
 ### Difficulté (N3 / Mixte / N2)
 

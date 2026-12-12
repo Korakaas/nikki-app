@@ -4,7 +4,7 @@ import { buildSession, type SessionItem } from '../conj/srs'
 import { conjVerbs } from '../conj/basicVerbs'
 import { listEntries, loadAnki, loadConj, loadQuizHistory, saveQuizHistory, todayId } from '../db'
 import { Jp, plainText } from '../furigana'
-import { applyFixes, diffChars, squash } from '../rewrite'
+import { rewriteDiff } from '../rewrite'
 import { buildQuiz, collectItems, hideItem, recentFromDay, recordAnswer, type QuizHistory, type QuizItem } from '../quiz'
 import type { BonusSentence, Correction, FuriganaFrom } from '../types'
 import Chevron from './Chevron'
@@ -134,7 +134,6 @@ export function QuickReview({
 
 /** Réécrire de mémoire la version corrigée, puis voir la différence caractère par caractère. */
 export function RewriteCard({ correction }: { correction: Correction }) {
-  const target = squash(applyFixes(correction))
   const [rowOpen, setRowOpen] = useState(false)
   const [open, setOpen] = useState(false)
   const [typed, setTyped] = useState('')
@@ -148,7 +147,7 @@ export function RewriteCard({ correction }: { correction: Correction }) {
   }, [correction.createdAt])
 
   if (correction.errors.length === 0) return null
-  const parts = checked ? diffChars(squash(typed), target) : []
+  const parts = checked ? rewriteDiff(typed, correction) : []
   const wrong = parts.filter((p) => p.type !== 'same').reduce((n, p) => n + [...p.text].length, 0)
 
   return (

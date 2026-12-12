@@ -1,5 +1,11 @@
 # Journal des changements
 
+## Deux réponses justes refusées (2026-12-12)
+
+- S3.8 : « Réécrire sans regarder » compare aussi ta réécriture à la version plus naturelle. Une faute de frappe qu'elle répare (てても → とても) ne compte plus comme une erreur. Marche sur les corrections déjà enregistrées.
+- S6.7 : dans le « Point du jour », la réponse est acceptée même recopiée avec ce qui entoure le trou (見てばかりいないで, ou la phrase entière), à la première réponse comme à la recopie.
+- Données : rien ne change dans la sauvegarde. Coût API : 0 €.
+
 ## 24 autocollants différents (2026-12-09)
 
 - S7.11 : 16 nouveaux dessins d'hiver (kotatsu, taiyaki, patate douce, marmite, daruma, sapin, étoile, cadeau, cloche, flocon, pingouin, shiba, lapin de neige, écharpe, bougie, théière) en plus des 8 déjà là. Les 24 premiers autocollants du mois (entrées et séances ensemble) sont tous différents, puis ils reviennent à égalité.
