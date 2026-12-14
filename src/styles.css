@@ -858,6 +858,20 @@ button.muted-link {
   border-radius: 55% 45% 50% 50% / 50% 55% 45% 50%;
 }
 
+/* Suivi des jours d'écriture (S7.13) : même place pour l'autocollant, le rond et la tasse. */
+.week-wrap .day .day-mark {
+  height: 34px;
+}
+
+.week-wrap .day .day-mark.has-sticker {
+  width: 34px;
+  border-radius: 50%;
+}
+
+.week-wrap .day.selected .day-mark.has-sticker {
+  box-shadow: 0 0 0 1.5px var(--blue);
+}
+
 .day.done .day-dot {
   border-color: var(--green);
   background: var(--green);

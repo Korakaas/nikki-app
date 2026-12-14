@@ -1,4 +1,6 @@
 import { addDays } from '../format'
+import type { SeanceLog } from '../seanceReward'
+import Sticker from './Sticker'
 
 const KANJI = ['日', '月', '火', '水', '木', '金', '土']
 
@@ -6,6 +8,8 @@ interface Props {
   today: string
   selected: string
   written: Set<string>
+  /** Autocollants d'entrée (S7.10), par jour. */
+  stickers: SeanceLog
   /** Pages écrites ce mois-ci. */
   pages: number
   onSelect: (id: string) => void
@@ -22,8 +26,8 @@ export function Cup() {
   )
 }
 
-/** Les sept derniers jours : rond plein quand une entrée existe, tasse pour un jour de repos, rond vide aujourd'hui. */
-export default function WeekStrip({ today, selected, written, pages, onSelect }: Props) {
+/** Les sept derniers jours : l'autocollant gagné quand une entrée existe (S7.13), sinon un rond plein ; tasse pour un jour de repos, rond vide aujourd'hui. */
+export default function WeekStrip({ today, selected, written, stickers, pages, onSelect }: Props) {
   const days = Array.from({ length: 7 }, (_, i) => addDays(today, i - 6))
   return (
     <div className="week-wrap">
@@ -33,6 +37,7 @@ export default function WeekStrip({ today, selected, written, pages, onSelect }:
           const weekday = KANJI[new Date(y, m - 1, d).getDay()]
           const done = written.has(id)
           const rest = !done && id < today
+          const sticker = done ? stickers[id] : undefined
           return (
             <li key={id}>
               <button
@@ -52,7 +57,9 @@ export default function WeekStrip({ today, selected, written, pages, onSelect }:
                 <span className="day-kanji" aria-hidden="true">
                   {weekday}
                 </span>
-                {rest ? <Cup /> : <span className="day-dot" aria-hidden="true" />}
+                <span className={sticker ? 'day-mark has-sticker' : 'day-mark'}>
+                  {sticker ? <Sticker id={sticker} size={30} /> : rest ? <Cup /> : <span className="day-dot" aria-hidden="true" />}
+                </span>
               </button>
             </li>
           )

@@ -7,7 +7,7 @@ import CorrectionView from '../components/CorrectionView'
 import Decor from '../components/Decor'
 import HelpSheet from '../components/HelpSheet'
 import EntryReward from '../components/EntryReward'
-import { addEntryDay, monthBoard, type BoardItem, type StickerId } from '../seanceReward'
+import { addEntryDay, monthBoard, type BoardItem, type SeanceLog, type StickerId } from '../seanceReward'
 import Chevron from '../components/Chevron'
 import FormatBlock from '../components/FormatBlock'
 import WeekStrip from '../components/WeekStrip'
@@ -78,6 +78,11 @@ export default function WritePage({ id, onChangeDay, settings, onOpenSettings }:
   const [showStarters, setShowStarters] = useState(false)
   const [showHelp, setShowHelp] = useState(false)
   const [reward, setReward] = useState<{ sticker: StickerId; items: BoardItem[] } | null>(null)
+  /** Les autocollants d'entrée, pour le suivi de la semaine (S7.13). */
+  const [entryStickers, setEntryStickers] = useState<SeanceLog>({})
+  useEffect(() => {
+    loadEntryRewards().then(setEntryStickers, () => {})
+  }, [])
   const [continueOpen, setContinueOpen] = useState(false)
   const swipe = useRef<{ x: number; y: number; t: number } | null>(null)
 
@@ -369,6 +374,7 @@ export default function WritePage({ id, onChangeDay, settings, onOpenSettings }:
       const won = addEntryDay(mine, seances, entry.id, !!entry.correction)
       if (!won) return
       await saveEntryRewards(won.log)
+      setEntryStickers(won.log)
       setReward({ sticker: won.sticker, items: monthBoard(seances, won.log, entry.id) })
     } catch {
       // Pas d'autocollant cette fois-ci ; la correction continue.
@@ -490,6 +496,7 @@ export default function WritePage({ id, onChangeDay, settings, onOpenSettings }:
           today={today}
           selected={id}
           written={days}
+          stickers={entryStickers}
           pages={pagesThisMonth(days, today)}
           onSelect={onChangeDay}
         />

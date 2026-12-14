@@ -1,5 +1,10 @@
 # Journal des changements
 
+## L'autocollant dans le suivi d'écriture (2026-12-14)
+
+- S7.13 : en haut d'Écrire, un jour écrit montre l'autocollant gagné à la place du rond, comme pour les séances d'exercices. Sans autocollant, le rond plein reste.
+- Données : la sauvegarde ne change pas. Coût API : 0 €.
+
 ## Lot de janvier (2026-12-14)
 
 - S14.5 : thème de janvier « Shōgatsu 正月 » (papier blanc cassé, encre vert pin, prunier, premier soleil et pin). Il arrive seul le 1er janvier.

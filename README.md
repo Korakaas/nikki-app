@@ -180,7 +180,7 @@ Déjà possible (flèches de date, jours de la semaine, balayage) : l'entrée es
 
 ### Série et grammaire placée
 
-L'écran Écrire montre les sept derniers jours (rond plein = une entrée écrite ; tasse de thé = jour de repos ; rond vide = aujourd'hui ; toucher un jour l'ouvre) et le nombre de pages du mois en cours, sans série (S7.7). Le succès « Rattrapage » n'est plus proposé ; déjà obtenu, il reste. L'Historique ajoute le record et le nombre de points de grammaire jugés « bien employés » par les corrections (`src/stats.ts`). Les idées du jour proposent trois fois plus souvent un point jamais bien employé.
+L'écran Écrire montre les sept derniers jours (l'autocollant gagné les jours écrits, S7.13, ou un rond plein s'il n'y en a pas ; tasse de thé = jour de repos ; rond vide = aujourd'hui ; toucher un jour l'ouvre) et le nombre de pages du mois en cours, sans série (S7.7). Le succès « Rattrapage » n'est plus proposé ; déjà obtenu, il reste. L'Historique ajoute le record et le nombre de points de grammaire jugés « bien employés » par les corrections (`src/stats.ts`). Les idées du jour proposent trois fois plus souvent un point jamais bien employé.
 
 ### Statistiques
 
