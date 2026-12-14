@@ -1,5 +1,10 @@
 # Journal des changements
 
+## Liste des fautes vide à tort (2026-12-14)
+
+- S3.7 : une réponse coupée ou sans liste des fautes n'est plus enregistrée comme « aucune faute » : l'appli redemande une fois, puis le dit (ton texte reste là). Même chose si la liste est vide alors que la version naturelle réécrit le texte. Le nouvel essai pour les furigana ne peut plus remplacer une bonne correction par une réponse tronquée.
+- Données : les corrections déjà enregistrées et la sauvegarde ne changent pas. Coût API : un appel en plus dans ces cas rares, environ 2 centimes à chaque fois.
+
 ## Deux réponses justes refusées (2026-12-12)
 
 - S3.8 : « Réécrire sans regarder » compare aussi ta réécriture à la version plus naturelle. Une faute de frappe qu'elle répare (てても → とても) ne compte plus comme une erreur. Marche sur les corrections déjà enregistrées.

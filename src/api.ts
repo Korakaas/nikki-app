@@ -2,6 +2,7 @@ import { plainText, shouldShowReading } from './furigana'
 import { formatById, type FormatId } from './formats'
 import { addUsage } from './db'
 import { dropOverlaps, isKeyboardConversion, isTrivialFix } from './trivial'
+import { squash } from './rewrite'
 import {
   ERROR_KINDS,
   JLPT_LEVELS,
@@ -247,6 +248,8 @@ function readLevels(v: unknown): TextLevels | null | undefined {
 
 function normalize(input: unknown, text: string, model: string): Correction {
   const raw = obj(input)
+  // Sans liste des fautes, la réponse est incomplète : ne jamais l'enregistrer comme « aucune faute » (S3.7).
+  if (!Array.isArray(raw.errors)) throw new CorrectionFailure('format', 'La réponse est incomplète.')
   const allErrors: CorrectionItem[] = arr(raw.errors)
     .map(obj)
     .map((e) => ({
@@ -358,11 +361,12 @@ async function callApi(
   extraHint?: string,
   format?: FormatId | null,
   furiganaRetry = false,
+  room = 1,
 ): Promise<ApiResponse> {
   const short = settings.correctionMode === 'short'
   return postApi(settings, {
     model: settings.model,
-    max_tokens: short ? 2048 : 4096,
+    max_tokens: (short ? 2048 : 4096) * room,
     system:
       systemPrompt(difficultyOf(settings)) +
       (short ? SHORT_MODE : '') +
@@ -500,6 +504,22 @@ function untaggedKanji(c: Correction, settings: Settings): string[] {
   return [...found]
 }
 
+/** La correction d'une réponse, ou null si elle est coupée ou incomplète. */
+function complete(data: ApiResponse, block: { input?: unknown }, text: string, model: string): Correction | null {
+  if (data.stop_reason === 'max_tokens') return null
+  try {
+    return normalize(block.input, text, model)
+  } catch (e) {
+    if (e instanceof CorrectionFailure && e.code === 'format') return null
+    throw e
+  }
+}
+
+/** Liste vide alors que la version naturelle change autre chose que la ponctuation : la liste est douteuse. */
+function emptyButRewritten(c: Correction): boolean {
+  return c.errors.length === 0 && squash(plainText(c.natural)) !== squash(c.sourceText)
+}
+
 /** Demande la correction d'un texte à l'API Claude, directement depuis le téléphone. */
 export async function requestCorrection(
   text: string,
@@ -507,34 +527,64 @@ export async function requestCorrection(
   prompt?: DailyPrompt | null,
   format?: FormatId | null,
 ): Promise<Correction> {
-  let block = findCorrection(await callApi(text, settings, false, prompt, undefined, format))
-  if (!block) block = findCorrection(await callApi(text, settings, true, prompt, undefined, format))
-  if (!block) {
-    throw new CorrectionFailure('format', "La réponse n'a pas le bon format. Réessaie.")
+  // Après une réponse coupée, on laisse deux fois plus de place : sinon une longue entrée ne passerait jamais.
+  let room = 1
+  const ask = async (retry: boolean, hint?: string) => {
+    const data = await callApi(text, settings, retry, prompt, hint, format, false, room)
+    if (data.stop_reason === 'max_tokens') room = 2
+    const block = findCorrection(data)
+    return { block, correction: block ? complete(data, block, text, settings.model) : null }
   }
-  const first = normalize(block.input, text, settings.model)
+
+  // Au plus un nouvel essai si la réponse est inutilisable : pas d'outil, coupée ou sans liste des fautes.
+  let answer = await ask(false)
+  if (!answer.correction) {
+    answer = await ask(
+      !answer.block,
+      answer.block ? 'ta réponse précédente était incomplète. Renvoie la correction avec TOUS les champs, dont « errors ».' : undefined,
+    )
+  }
+  if (!answer.correction) {
+    throw new CorrectionFailure(
+      'format',
+      answer.block ? 'La réponse est incomplète. Réessaie.' : "La réponse n'a pas le bon format. Réessaie.",
+    )
+  }
+  let first = answer.correction
+
+  // Aucune faute listée mais un texte réécrit : on redemande une fois (S3.7).
+  if (emptyButRewritten(first)) {
+    try {
+      const again = await ask(
+        false,
+        'ta réponse précédente réécrivait le texte dans « natural » sans rien mettre dans « errors ». Chaque vraie faute corrigée doit figurer dans « errors ».',
+      )
+      if (again.correction && again.correction.errors.length > 0) first = again.correction
+    } catch {
+      /* le second essai est facultatif : on garde la première réponse */
+    }
+  }
 
   // Des kanji sont restés sans balise : un seul nouvel essai, on garde le meilleur résultat.
   const missing = untaggedKanji(first, settings)
   if (missing.length === 0) return first
   try {
-    const again = findCorrection(
-      await callApi(
-        text,
-        settings,
-        false,
-        prompt,
-        `ta réponse précédente a oublié les balises {kanji|lecture} sur : ${missing
-          .slice(0, 10)
-          .join('、')}. Renvoie la correction complète en balisant TOUS les kanji de tous les champs.`,
-        format,
-        true,
-      ),
+    const data = await callApi(
+      text,
+      settings,
+      false,
+      prompt,
+      `ta réponse précédente a oublié les balises {kanji|lecture} sur : ${missing
+        .slice(0, 10)
+        .join('、')}. Renvoie la correction complète en balisant TOUS les kanji de tous les champs.`,
+      format,
+      true,
     )
-    if (again) {
-      const second = normalize(again.input, text, settings.model)
-      if (untaggedKanji(second, settings).length < missing.length) return second
-    }
+    const block = findCorrection(data)
+    const second = block ? complete(data, block, text, settings.model) : null
+    // Une réponse qui perd toutes les fautes ne remplace jamais la première (S3.7).
+    const lost = second !== null && second.errors.length === 0 && first.errors.length > 0
+    if (second && !lost && untaggedKanji(second, settings).length < missing.length) return second
   } catch {
     /* le second essai est facultatif : on garde la première réponse */
   }

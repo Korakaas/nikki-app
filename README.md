@@ -68,6 +68,8 @@ le bleu des anciens écrans a disparu (liens, anneau du jour, notes : encre neut
 2. Écrire → Corriger. La correction s'affiche sous le texte et se retrouve dans l'historique.
 3. Sans réseau, la demande attend : elle part à la prochaine ouverture de l'appli avec du réseau.
 
+Une réponse coupée ou sans liste des fautes est redemandée une fois, puis signalée comme incomplète : elle n'est jamais enregistrée comme « aucune faute ». Une liste vide alors que la version naturelle réécrit le texte est aussi redemandée une fois.
+
 La correction commence par un encouragement en français qui cite une phrase réelle de l'entrée (`praise`). Chaque faute s'affiche repliée (« avant → après ») ; un tap la déplie en trois blocs : pourquoi c'est faux, dans quel contexte c'est impossible, dans quel autre cas l'employer. Les blocs sans objet sont omis, et « Tout déplier » ouvre toutes les fautes d'un coup. Les anciennes corrections (commentaire en japonais, une seule explication) s'affichent toujours.
 
 L'appel se fait depuis le navigateur vers `api.anthropic.com`, avec la réponse imposée
