@@ -7,6 +7,7 @@
   Les réponses vont dans l'historique des exercices (clé « ym| »), jamais dans les statistiques d'écriture.
 */
 
+import { parseMarkup, plainText } from './furigana'
 import type { QuizHistory } from './quiz'
 
 interface Base {
@@ -118,16 +119,32 @@ const ENDINGS: Record<FormItem['answer'], string[]> = {
   もらった: ['もらった', 'もらいました', '貰った', '貰いました'],
 }
 
-export function checkEnding(answer: FormItem['answer'], typed: string): boolean {
-  return ENDINGS[answer].includes(clean(typed))
+/** La phrase avant la fin, comme on peut la recopier : en kanji ou en kana, sans ponctuation. */
+function spellings(markup: string): string[] {
+  const segments = parseMarkup(markup)
+  return [plainText(markup), segments.map((s) => (s.type === 'text' ? s.text : s.reading)).join('')].map((s) => clean(s).replace(/[、,]/g, ''))
+}
+
+/**
+ * La fin seule, ou recopiée avec ce qui la précède dans la phrase (`before`, balisé) : « 手伝ってくれた »
+ * ou la phrase entière vaut « くれた » (S8.7).
+ */
+export function checkEnding(answer: FormItem['answer'], typed: string, before = ''): boolean {
+  const written = clean(typed).replace(/[、,]/g, '')
+  return ENDINGS[answer].some((ending) => {
+    if (!written.endsWith(ending)) return false
+    const head = written.slice(0, -ending.length)
+    return head === '' || spellings(before).some((b) => b.endsWith(head))
+  })
 }
 
 /** Les quatre cases d'une scène : particule et fin avec くれる, puis avec もらう. */
 export function checkScene(item: SceneItem, typed: [string, string, string, string]): { kureru: boolean; morau: boolean } {
   const [p1, e1, p2, e2] = typed.map(clean)
+  const [kureru, morau] = sceneSentences(item).map((s) => s.replace(/(くれた|もらった)。$/, ''))
   return {
-    kureru: p1 === item.particle && checkEnding('くれた', e1),
-    morau: (p2 === 'に' || (item.kara === true && p2 === 'から')) && checkEnding('もらった', e2),
+    kureru: p1 === item.particle && checkEnding('くれた', e1, kureru),
+    morau: (p2 === 'に' || (item.kara === true && p2 === 'から')) && checkEnding('もらった', e2, item.kara && p2 === 'から' ? morau.replace('に', 'から') : morau),
   }
 }
 

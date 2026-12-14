@@ -5,13 +5,24 @@
 
 import type { Win } from './seance'
 
-/** Les autocollants à découvrir. La tasse n'en fait pas partie : elle reste le jour de repos. */
-export const STICKERS = [
+/* Les autocollants à découvrir, mois par mois (S7.12). La tasse n'en fait pas partie : elle reste le jour de repos. */
+const DECEMBER = [
   'mikan', 'chat', 'neige', 'moufle', 'tsubaki', 'mochi', 'bonnet', 'lune',
-  // S7.11 : 16 dessins d'hiver de plus (décembre).
+  // S7.11 : 16 dessins d'hiver de plus.
   'kotatsu', 'taiyaki', 'yakiimo', 'nabe', 'daruma', 'sapin', 'etoile', 'cadeau', 'cloche', 'flocon', 'pingouin', 'shiba', 'lapin', 'echarpe', 'bougie', 'theiere',
 ] as const
+const JANUARY = [
+  'kadomatsu', 'hinode', 'fuji', 'taka', 'nasu', 'tsuru', 'kame', 'koma', 'tako', 'hagoita', 'kendama', 'maneki', 'ema', 'omamori', 'torii', 'koban', 'ozoni', 'osechi', 'ume', 'take', 'nengajo', 'fude', 'hitsuji', 'eventail',
+] as const
+
+/** Tous les autocollants, tous mois réunis : ceux déjà gagnés restent toujours reconnus. */
+export const STICKERS = [...DECEMBER, ...JANUARY] as const
 export type StickerId = (typeof STICKERS)[number]
+
+/** Les dessins d'un mois ; sans dessins à lui, un mois garde les derniers parus (comme pour le thème). */
+export function stickerSet(day: string): readonly StickerId[] {
+  return Number(day.slice(5, 7)) === 12 ? DECEMBER : JANUARY
+}
 
 export const STICKER_FR: Record<StickerId, string> = {
   mikan: 'Mandarine',
@@ -38,6 +49,30 @@ export const STICKER_FR: Record<StickerId, string> = {
   echarpe: 'Écharpe',
   bougie: 'Bougie',
   theiere: 'Théière',
+  kadomatsu: 'Kadomatsu',
+  hinode: 'Premier soleil',
+  fuji: 'Mont Fuji',
+  taka: 'Faucon',
+  nasu: 'Aubergine',
+  tsuru: 'Grue du Japon',
+  kame: 'Tortue',
+  koma: 'Toupie',
+  tako: 'Cerf-volant',
+  hagoita: 'Raquette hagoita',
+  kendama: 'Kendama',
+  maneki: 'Chat porte-bonheur',
+  ema: 'Plaquette ema',
+  omamori: 'Amulette',
+  torii: 'Torii',
+  koban: 'Pièce koban',
+  ozoni: 'Soupe ozoni',
+  osechi: 'Boîte osechi',
+  ume: 'Fleur de prunier',
+  take: 'Bambou',
+  nengajo: 'Carte de vœux',
+  fude: 'Pinceau',
+  hitsuji: 'Mouton (année 2027)',
+  eventail: 'Éventail',
 }
 
 /** Jour (AAAA-MM-JJ) → autocollant gagné ce jour-là. */
@@ -71,10 +106,15 @@ export function monthStickers(log: SeanceLog, today: string): { day: string; sti
 
 /** Un autocollant surprise, de préférence pas encore sur la planche du mois (entrées et séances). */
 function pickSticker(logs: SeanceLog[], day: string, rand: () => number): StickerId {
-  const times = new Map<StickerId, number>(STICKERS.map((s) => [s, 0]))
-  for (const log of logs) for (const x of monthStickers(log, day)) times.set(x.sticker, (times.get(x.sticker) ?? 0) + 1)
+  const set = stickerSet(day)
+  const times = new Map<StickerId, number>(set.map((s) => [s, 0]))
+  for (const log of logs)
+    for (const x of monthStickers(log, day)) {
+      const n = times.get(x.sticker)
+      if (n !== undefined) times.set(x.sticker, n + 1)
+    }
   const least = Math.min(...times.values())
-  const pool = STICKERS.filter((s) => times.get(s) === least)
+  const pool = set.filter((s) => times.get(s) === least)
   return pool[Math.min(pool.length - 1, Math.floor(rand() * pool.length))]
 }
 

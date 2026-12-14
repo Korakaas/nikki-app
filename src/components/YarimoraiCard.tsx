@@ -177,7 +177,7 @@ function FormCard({ item, furigana, onAnswer, onNext, nextLabel }: Props<FormIte
 
   function submit(raw: string) {
     if (result !== null) return
-    const right = checkEnding(item.answer, raw)
+    const right = checkEnding(item.answer, raw, item.stem)
     setResult(right)
     onAnswer(right)
     blur()
@@ -230,7 +230,7 @@ function FormCard({ item, furigana, onAnswer, onNext, nextLabel }: Props<FormIte
           {!result && <WhoDoes item={item} furigana={furigana} />}
           <p className="fix-why fr">{item.why}</p>
           {result === false && !retyped ? (
-            <Retype check={(raw) => checkEnding(item.answer, raw)} onDone={() => setRetyped(true)} />
+            <Retype check={(raw) => checkEnding(item.answer, raw, item.stem)} onDone={() => setRetyped(true)} />
           ) : (
             <Next label={nextLabel} onNext={onNext} />
           )}

@@ -1,5 +1,13 @@
 # Journal des changements
 
+## Lot de janvier (2026-12-14)
+
+- S14.5 : thème de janvier « Shōgatsu 正月 » (papier blanc cassé, encre vert pin, prunier, premier soleil et pin). Il arrive seul le 1er janvier.
+- S7.12 : 24 nouveaux autocollants en janvier. Ceux de décembre déjà gagnés restent.
+- S5.7 : 30 nouvelles mises en situation, visibles à partir du 1er janvier ; les textes de décembre pas encore utilisés passent d'abord.
+- S8.7 : « Qui fait pour qui » accepte la fin recopiée avec le début (手伝ってくれた pour くれた), ou la phrase entière.
+- Données : la sauvegarde ne change pas. Coût API : 0 €.
+
 ## Liste des fautes vide à tort (2026-12-14)
 
 - S3.7 : une réponse coupée ou sans liste des fautes n'est plus enregistrée comme « aucune faute » : l'appli redemande une fois, puis le dit (ton texte reste là). Même chose si la liste est vide alors que la version naturelle réécrit le texte. Le nouvel essai pour les furigana ne peut plus remplacer une bonne correction par une réponse tronquée.

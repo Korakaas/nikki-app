@@ -5,6 +5,7 @@ import { requestPersistence } from './db'
 import './fonts/fonts.css'
 import './styles.css'
 import './seasons/kotatsu.css'
+import './seasons/shogatsu.css'
 
 void requestPersistence()
 

@@ -1,0 +1,83 @@
+/* S14.5 : janvier, « Shōgatsu 正月 » : papier blanc cassé, encre vert pin ; prunier, premier soleil et pin en tête de page.
+   --green est « l'encre de la date » : ici elle est vert pin. Le rouge de correction ne change pas. */
+:root[data-season='shogatsu'] {
+  --paper: #f5f3ec;
+  --rule: #d9ddcd;
+  --rule-soft: #e4e6da;
+  --ink: #24271f;
+  --pencil: #5b6155;
+  --green: #2f6248;
+  --tape: #ead9a0;
+  --block-bg: rgba(255,255,255,.6);
+  --w-fill: #ecdfae;
+  --w-ink: #6d5708;
+  --c-fill: #f6d5da;
+  --c-ink: #9b3550;
+  --t-fill: #d8e6d6;
+  --t-ink: #2f6248;
+  --s-fill: #e2e3dc;
+  --s-ink: #50564b;
+}
+
+/* Version sombre : la même règle deux fois (téléphone en sombre, ou sombre choisi dans les réglages). */
+@media (prefers-color-scheme: dark) {
+  :root[data-season='shogatsu']:not([data-theme='light']) {
+    --paper: #1e231f;
+    --rule: #3b463d;
+    --rule-soft: #313a33;
+    --ink: #ebece2;
+    --pencil: #aab3a4;
+    --green: #93cfa6;
+    --tape: #5f5327;
+    --block-bg: rgba(255,255,255,.04);
+    --w-ink: #e3cd7a;
+    --w-fill: #4a4526;
+    --c-ink: #f0a5b4;
+    --c-fill: #4a2f35;
+    --t-ink: #93cfa6;
+    --t-fill: #2c4636;
+    --s-ink: #c3cabd;
+    --s-fill: #3a403a;
+  }
+}
+:root[data-season='shogatsu'][data-theme='dark'] {
+  --paper: #1e231f;
+  --rule: #3b463d;
+  --rule-soft: #313a33;
+  --ink: #ebece2;
+  --pencil: #aab3a4;
+  --green: #93cfa6;
+  --tape: #5f5327;
+  --block-bg: rgba(255,255,255,.04);
+  --w-ink: #e3cd7a;
+  --w-fill: #4a4526;
+  --c-ink: #f0a5b4;
+  --c-fill: #4a2f35;
+  --t-ink: #93cfa6;
+  --t-fill: #2c4636;
+  --s-ink: #c3cabd;
+  --s-fill: #3a403a;
+}
+
+/* Le décor : prunier, premier soleil et pin posés sur un trait, et une fleur de prunier au coin du format du jour. */
+:root[data-season='shogatsu'] .season-strip {
+  display: block;
+  height: 34px;
+  margin: -14px 0 4px;
+  background:
+    url('./shogatsu-trio.svg') center / 104px 34px no-repeat,
+    linear-gradient(var(--rule), var(--rule)) left bottom 2px / 100% 1.5px no-repeat;
+}
+:root[data-season='shogatsu'] .format-block {
+  position: relative;
+}
+:root[data-season='shogatsu'] .format-block::after {
+  content: '';
+  position: absolute;
+  top: -14px;
+  right: 14px;
+  width: 30px;
+  height: 28px;
+  background: url('./shogatsu-ume.svg') no-repeat;
+  pointer-events: none;
+}

@@ -2,7 +2,7 @@
  * Thèmes de saison (S14). Un thème ne change que des couleurs et un petit décor, jamais les textes.
  * Ajouter un mois : une entrée ci-dessous et un fichier src/seasons/<id>.css, importé dans main.tsx.
  */
-export type SeasonId = 'kotatsu'
+export type SeasonId = 'shogatsu' | 'kotatsu'
 
 export interface Season {
   id: SeasonId
@@ -14,7 +14,10 @@ export interface Season {
 }
 
 /** Dans l'ordre des mois. */
-export const SEASONS: Season[] = [{ id: 'kotatsu', month: 12, label: 'Kotatsu', paper: { light: '#f6ecdc', dark: '#29211b' } }]
+export const SEASONS: Season[] = [
+  { id: 'shogatsu', month: 1, label: 'Shōgatsu', paper: { light: '#f5f3ec', dark: '#1e231f' } },
+  { id: 'kotatsu', month: 12, label: 'Kotatsu', paper: { light: '#f6ecdc', dark: '#29211b' } },
+]
 
 /** Thème de ce mois ; sans thème à lui, le mois garde le dernier paru (en remontant l'année). */
 export function seasonFor(month: number): Season {
