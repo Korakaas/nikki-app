@@ -19,6 +19,7 @@ import {
   writtenDays,
 } from '../stats'
 import Block from '../components/Block'
+import CapBlock from '../components/CapBlock'
 import FormatMonth from '../components/FormatMonth'
 import MonthReview from '../components/MonthReview'
 import WeeklyPlan from '../components/WeeklyPlan'
@@ -214,6 +215,8 @@ export default function StatsPage({ settings, onOpenExercise }: Props) {
           </>
         ) : (
           <>
+            <CapBlock entries={entries} today={today} />
+
             <Block role="write" ja="書" title="Jours écrits" className="stat-block" tail={helpBtn('figures')}>
               {helpText('figures')}
               <ul className="figs" aria-label="Chiffres clés">

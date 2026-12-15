@@ -1,4 +1,5 @@
 import { normalizeLog, type SeanceLog } from './seanceReward'
+import { normalizeCap, type Cap } from './cap'
 import {
   DEFAULT_SETTINGS,
   type AnkiLibrary,
@@ -343,6 +344,18 @@ export async function loadEntryRewards(): Promise<SeanceLog> {
 
 export async function saveEntryRewards(days: SeanceLog): Promise<void> {
   await run(SETTINGS, 'readwrite', (s) => s.put({ key: ENTRY_REWARD_KEY, days }))
+}
+
+const CAP_KEY = 'cap'
+
+/** Le cap de la semaine (S7.5) : son type et son nombre, ou rien. Dans la sauvegarde. */
+export async function loadCap(): Promise<Cap | null> {
+  const row = await run<{ cap?: unknown } | undefined>(SETTINGS, 'readonly', (s) => s.get(CAP_KEY))
+  return normalizeCap(row?.cap)
+}
+
+export async function saveCap(cap: Cap | null): Promise<void> {
+  await run(SETTINGS, 'readwrite', (s) => s.put({ key: CAP_KEY, cap }))
 }
 
 const SPIKE_HANDLE_KEY = 'spike-backup-handle'

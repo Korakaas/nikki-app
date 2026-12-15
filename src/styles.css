@@ -2821,6 +2821,10 @@ button.fix-ask {
 .palette-dots[data-demo='shogatsu'] i:nth-child(2) { background: #f6d5da; }
 .palette-dots[data-demo='shogatsu'] i:nth-child(3) { background: #d8e6d6; }
 .palette-dots[data-demo='shogatsu'] i:nth-child(4) { background: #e2e3dc; }
+.palette-dots[data-demo='setsubun'] i:nth-child(1) { background: #f6dfb8; }
+.palette-dots[data-demo='setsubun'] i:nth-child(2) { background: #f7d3cb; }
+.palette-dots[data-demo='setsubun'] i:nth-child(3) { background: #dfe6cf; }
+.palette-dots[data-demo='setsubun'] i:nth-child(4) { background: #ebe0da; }
 .palette-dots[data-demo='matcha'] i:nth-child(1) { background: #dbe6c4; }
 .palette-dots[data-demo='matcha'] i:nth-child(2) { background: #f9d6df; }
 .palette-dots[data-demo='matcha'] i:nth-child(3) { background: #f2e2c0; }
@@ -4672,4 +4676,152 @@ button.memo-go {
   .entry-reward-sticker {
     animation: none;
   }
+}
+
+/* S14.6 : dans l'Historique, chaque mois prend le thème de son mois (papier et encres), sans le décor. */
+.month-group[data-month-season] {
+  margin: 0 -10px;
+  padding: 0 10px 6px;
+  background: var(--paper);
+  color: var(--ink);
+}
+.hist-read[data-month-season] {
+  background: var(--paper);
+  color: var(--ink);
+}
+.month-group .em .sticker {
+  margin: 0;
+}
+
+/* S7.5 : « Mon cap », en haut de Stats → Progrès. Facultatif, sans reproche : une semaine qui repart à zéro ne laisse rien derrière elle. */
+.cap-block .fr {
+  margin: 0;
+}
+.cap-headline {
+  margin-bottom: 4px;
+}
+.cap-actions {
+  margin-top: 10px;
+  text-align: center;
+}
+.cap-actions-split {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  text-align: left;
+}
+.cap-link {
+  min-height: 44px;
+  padding: 0 8px;
+  border: 0;
+  background: none;
+  color: var(--pencil);
+  font: inherit;
+  text-decoration: underline;
+  cursor: pointer;
+}
+.cap-rows {
+  margin-top: 6px;
+}
+.cap-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 56px;
+  padding: 0 6px;
+  border-bottom: 1px dotted var(--rule);
+  border-left: 3px solid transparent;
+  cursor: pointer;
+}
+.cap-row.on {
+  border-left-color: var(--green);
+  background: var(--block-bg);
+}
+.cap-row.on .cap-row-label {
+  font-weight: 700;
+}
+.cap-row-label {
+  flex: 1;
+}
+.cap-step {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+.cap-step-btn {
+  width: 44px;
+  height: 44px;
+  border: 1.5px solid var(--pencil);
+  border-radius: 50%;
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  font-size: 1.3rem;
+  line-height: 1;
+  cursor: pointer;
+}
+.cap-step-btn:disabled {
+  opacity: 0.4;
+}
+.cap-num {
+  min-width: 1.4em;
+  text-align: center;
+  font-size: 1.4rem;
+}
+.cap-block .cap-hint {
+  margin: 8px 0;
+  color: var(--pencil);
+  font-size: 0.95rem;
+}
+.cap-reached {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.cap-reached .fr {
+  flex: 1;
+}
+.cap-stamp {
+  display: inline-flex;
+  flex: none;
+  color: var(--stamp);
+}
+.cap-slots {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  min-height: 38px;
+  margin: 10px 0;
+}
+.cap-slot {
+  display: inline-grid;
+  place-items: center;
+  min-width: 22px;
+  min-height: 22px;
+}
+.cap-slot.empty,
+.cap-slot.dot {
+  width: 22px;
+  height: 22px;
+  border: 1.5px solid var(--pencil);
+  border-radius: 55% 45% 50% 50% / 50% 55% 45% 50%;
+}
+.cap-slot.dot {
+  border-color: var(--green);
+  background: var(--green);
+}
+.cap-slot .sticker {
+  margin: 0;
+}
+.cap-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.cap-foot .cap-link {
+  margin-left: auto;
+}
+.cap-count {
+  color: var(--pencil);
 }

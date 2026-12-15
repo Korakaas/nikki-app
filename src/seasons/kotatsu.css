@@ -1,6 +1,7 @@
 /* S14.4 : décembre, « Kotatsu こたつ » : papier crème chaud, encre mandarine, trois mandarines en tête de page.
    --green est « l'encre de la date » : ici elle est brun mandarine. Le rouge de correction ne change pas. */
-:root[data-season='kotatsu'] {
+:root[data-season='kotatsu'],
+[data-month-season='kotatsu'] {
   --paper: #f6ecdc;
   --rule: #e3d3b8;
   --rule-soft: #eadcc4;
@@ -18,7 +19,8 @@
 
 /* Version sombre : la même règle deux fois (téléphone en sombre, ou sombre choisi dans les réglages). */
 @media (prefers-color-scheme: dark) {
-  :root[data-season='kotatsu']:not([data-theme='light']) {
+  :root[data-season='kotatsu']:not([data-theme='light']),
+  :root:not([data-theme='light']) [data-month-season='kotatsu'] {
     --paper: #29211b;
     --rule: #4a3d30;
     --rule-soft: #3d3228;
@@ -33,7 +35,8 @@
     --s-ink: var(--s-ink-d); --s-fill: color-mix(in srgb, var(--s-ink-d) 26%, var(--paper));
   }
 }
-:root[data-season='kotatsu'][data-theme='dark'] {
+:root[data-season='kotatsu'][data-theme='dark'],
+:root[data-theme='dark'] [data-month-season='kotatsu'] {
   --paper: #29211b;
   --rule: #4a3d30;
   --rule-soft: #3d3228;

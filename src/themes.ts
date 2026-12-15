@@ -2,7 +2,7 @@
  * Thèmes de saison (S14). Un thème ne change que des couleurs et un petit décor, jamais les textes.
  * Ajouter un mois : une entrée ci-dessous et un fichier src/seasons/<id>.css, importé dans main.tsx.
  */
-export type SeasonId = 'shogatsu' | 'kotatsu'
+export type SeasonId = 'shogatsu' | 'setsubun' | 'kotatsu'
 
 export interface Season {
   id: SeasonId
@@ -16,6 +16,7 @@ export interface Season {
 /** Dans l'ordre des mois. */
 export const SEASONS: Season[] = [
   { id: 'shogatsu', month: 1, label: 'Shōgatsu', paper: { light: '#f5f3ec', dark: '#1e231f' } },
+  { id: 'setsubun', month: 2, label: 'Setsubun', paper: { light: '#f8efe9', dark: '#271f21' } },
   { id: 'kotatsu', month: 12, label: 'Kotatsu', paper: { light: '#f6ecdc', dark: '#29211b' } },
 ]
 
@@ -45,4 +46,19 @@ export function activeSeason(settings: { palette?: string; paletteMonth?: string
   const byHand = palette !== undefined && palette !== 'saison' && /^\d{4}-\d{2}$/.test(paletteMonth ?? '')
   if (byHand && !newThemeSince(paletteMonth as string, today.slice(0, 7))) return null
   return seasonFor(Number(today.slice(5, 7)))
+}
+
+/** Le thème propre à un mois (« AAAA-MM »), d'une année à l'autre ; null si ce mois n'en a pas (S14.6). */
+export function seasonOfMonth(ym: string): Season | null {
+  const month = Number(ym.slice(5, 7))
+  return SEASONS.find((s) => s.month === month) ?? null
+}
+
+/**
+ * Thème à poser sur un mois de l'Historique (S14.6) : celui de ce mois, selon sa date et non celle d'aujourd'hui.
+ * Rien si le mois n'a pas de thème à lui, ou si des couleurs choisies à la main sont encore en vigueur.
+ */
+export function monthThemeFor(ym: string, settings: { palette?: string; paletteMonth?: string }, today: string): SeasonId | undefined {
+  if (!activeSeason(settings, today)) return undefined
+  return seasonOfMonth(ym)?.id
 }

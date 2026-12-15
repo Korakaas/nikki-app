@@ -1,0 +1,86 @@
+/* S14.7 : février, « Setsubun 節分 » : papier rosé, encre brique ; branche de prunier, masque d'oni et masu de haricots en tête de page.
+   --green est « l'encre de la date » : ici elle est brique. Le rouge de correction ne change pas. */
+:root[data-season='setsubun'],
+[data-month-season='setsubun'] {
+  --paper: #f8efe9;
+  --rule: #e7d5ca;
+  --rule-soft: #eddfd5;
+  --ink: #2c2224;
+  --pencil: #675456;
+  --green: #a8392b;
+  --tape: #f1cdb9;
+  --block-bg: rgba(255,255,255,.6);
+  --w-fill: #f6dfb8;
+  --w-ink: #7a4d08;
+  --c-fill: #f7d3cb;
+  --c-ink: #a33a26;
+  --t-fill: #dfe6cf;
+  --t-ink: #3d6428;
+  --s-fill: #ebe0da;
+  --s-ink: #5c4b4d;
+}
+
+/* Version sombre : la même règle deux fois (téléphone en sombre, ou sombre choisi dans les réglages). */
+@media (prefers-color-scheme: dark) {
+  :root[data-season='setsubun']:not([data-theme='light']),
+  :root:not([data-theme='light']) [data-month-season='setsubun'] {
+    --paper: #271f21;
+    --rule: #4a3a3d;
+    --rule-soft: #3c2f32;
+    --ink: #f1e5e2;
+    --pencil: #bfa9ac;
+    --green: #f19a8a;
+    --tape: #6a3f33;
+    --block-bg: rgba(255,255,255,.04);
+    --w-ink: #f0c47a;
+    --w-fill: #4a3a22;
+    --c-ink: #f2a08e;
+    --c-fill: #4d2f2b;
+    --t-ink: #b9d79a;
+    --t-fill: #2f3d27;
+    --s-ink: #cdb9bb;
+    --s-fill: #3d3234;
+  }
+}
+:root[data-season='setsubun'][data-theme='dark'],
+:root[data-theme='dark'] [data-month-season='setsubun'] {
+  --paper: #271f21;
+  --rule: #4a3a3d;
+  --rule-soft: #3c2f32;
+  --ink: #f1e5e2;
+  --pencil: #bfa9ac;
+  --green: #f19a8a;
+  --tape: #6a3f33;
+  --block-bg: rgba(255,255,255,.04);
+  --w-ink: #f0c47a;
+  --w-fill: #4a3a22;
+  --c-ink: #f2a08e;
+  --c-fill: #4d2f2b;
+  --t-ink: #b9d79a;
+  --t-fill: #2f3d27;
+  --s-ink: #cdb9bb;
+  --s-fill: #3d3234;
+}
+
+/* Le décor : branche de prunier, masque d'oni et masu de haricots posés sur un trait, et une branche de prunier au coin du format du jour. */
+:root[data-season='setsubun'] .season-strip {
+  display: block;
+  height: 34px;
+  margin: -14px 0 4px;
+  background:
+    url('./setsubun-trio.svg') center / 104px 34px no-repeat,
+    linear-gradient(var(--rule), var(--rule)) left bottom 2px / 100% 1.5px no-repeat;
+}
+:root[data-season='setsubun'] .format-block {
+  position: relative;
+}
+:root[data-season='setsubun'] .format-block::after {
+  content: '';
+  position: absolute;
+  top: -14px;
+  right: 14px;
+  width: 30px;
+  height: 28px;
+  background: url('./setsubun-ume.svg') no-repeat;
+  pointer-events: none;
+}

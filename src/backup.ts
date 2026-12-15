@@ -9,6 +9,7 @@ import {
   loadReviews,
   loadSeanceLog,
   loadEntryRewards,
+  loadCap,
   saveAchievementStore,
   saveAnki,
   saveBackupInfo,
@@ -19,12 +20,14 @@ import {
   saveReviews,
   saveSeanceLog,
   saveEntryRewards,
+  saveCap,
   todayId,
 } from './db'
 import type { QuizHistory } from './quiz'
 import { mergePhrases, normalizePhrases, type SavedPhrase } from './phrases'
 import { mergeConj, normalizeConj, type ConjState } from './conj/srs'
 import { mergeLog, normalizeLog, type SeanceLog } from './seanceReward'
+import { mergeCap, normalizeCap, type Cap } from './cap'
 import type { AnkiLibrary, Entry, Settings, WeeklyReview } from './types'
 
 export const BACKUP_EVENT = 'nikki-backup'
@@ -52,6 +55,8 @@ export interface BackupFile {
   seanceDays?: SeanceLog
   /** Autocollants gagnés avec les entrées (S7.10). Absents des anciennes sauvegardes. */
   entryRewards?: SeanceLog
+  /** Le cap de la semaine (S7.5) : son type et son nombre. Absent des anciennes sauvegardes. */
+  cap?: Cap | null
 }
 
 export async function buildBackup(settings: Settings): Promise<BackupFile> {
@@ -68,6 +73,7 @@ export async function buildBackup(settings: Settings): Promise<BackupFile> {
     phrases: await loadPhrases().catch(() => []),
     seanceDays: await loadSeanceLog().catch(() => ({})),
     entryRewards: await loadEntryRewards().catch(() => ({})),
+    cap: await loadCap().catch(() => null),
   }
 }
 
@@ -139,6 +145,9 @@ export async function importBackup(text: string, restoreAnki: boolean): Promise<
     )
   const rewards = normalizeLog(data.entryRewards)
   if (Object.keys(rewards).length > 0) await saveEntryRewards(mergeLog(await loadEntryRewards(), rewards))
+  // Le cap déjà choisi sur ce téléphone reste ; sinon on prend celui de la sauvegarde (S7.5).
+  const cap = mergeCap(await loadCap().catch(() => null), normalizeCap(data.cap))
+  if (cap) await saveCap(cap)
   await silenceAchievements()
   const existing = new Map((await listEntries()).map((e) => [e.id, e]))
   let imported = 0

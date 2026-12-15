@@ -14,14 +14,19 @@ const DECEMBER = [
 const JANUARY = [
   'kadomatsu', 'hinode', 'fuji', 'taka', 'nasu', 'tsuru', 'kame', 'koma', 'tako', 'hagoita', 'kendama', 'maneki', 'ema', 'omamori', 'torii', 'koban', 'ozoni', 'osechi', 'ume', 'take', 'nengajo', 'fude', 'hitsuji', 'eventail',
 ] as const
+const FEBRUARY = [
+  'mame', 'oni', 'masu', 'ehomaki', 'iwashi', 'umeeda', 'uguisu', 'chocolat', 'coeur', 'lettre', 'kamakura', 'saru', 'yuzu', 'tsurara', 'yutanpo', 'ichigo', 'daikon', 'kitsune', 'inari', 'wagasa', 'fukinoto', 'shimaenaga', 'chawan', 'me',
+] as const
 
 /** Tous les autocollants, tous mois réunis : ceux déjà gagnés restent toujours reconnus. */
-export const STICKERS = [...DECEMBER, ...JANUARY] as const
+export const STICKERS = [...DECEMBER, ...JANUARY, ...FEBRUARY] as const
 export type StickerId = (typeof STICKERS)[number]
 
 /** Les dessins d'un mois ; sans dessins à lui, un mois garde les derniers parus (comme pour le thème). */
 export function stickerSet(day: string): readonly StickerId[] {
-  return Number(day.slice(5, 7)) === 12 ? DECEMBER : JANUARY
+  const month = Number(day.slice(5, 7))
+  if (month === 12) return DECEMBER
+  return month === 1 ? JANUARY : FEBRUARY
 }
 
 export const STICKER_FR: Record<StickerId, string> = {
@@ -73,6 +78,30 @@ export const STICKER_FR: Record<StickerId, string> = {
   fude: 'Pinceau',
   hitsuji: 'Mouton (année 2027)',
   eventail: 'Éventail',
+  mame: 'Haricots de Setsubun',
+  oni: 'Masque d’oni',
+  masu: 'Masu de haricots',
+  ehomaki: 'Ehomaki',
+  iwashi: 'Sardine',
+  umeeda: 'Branche de prunier',
+  uguisu: 'Rossignol du Japon',
+  chocolat: 'Chocolat',
+  coeur: 'Cœur',
+  lettre: 'Lettre d’amour',
+  kamakura: 'Kamakura',
+  saru: 'Macaque au bain',
+  yuzu: 'Yuzu',
+  tsurara: 'Glaçons',
+  yutanpo: 'Bouillotte',
+  ichigo: 'Fraise',
+  daikon: 'Daikon',
+  kitsune: 'Renard',
+  inari: 'Inari-zushi',
+  wagasa: 'Ombrelle wagasa',
+  fukinoto: 'Bourgeon de fukinoto',
+  shimaenaga: 'Shimaenaga',
+  chawan: 'Bol de matcha',
+  me: 'Première pousse',
 }
 
 /** Jour (AAAA-MM-JJ) → autocollant gagné ce jour-là. */

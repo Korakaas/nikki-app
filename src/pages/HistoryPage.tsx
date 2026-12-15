@@ -2,6 +2,9 @@ import { useEffect, useRef, useState } from 'react'
 import Block, { Pill } from '../components/Block'
 import { formatById } from '../formats'
 import Stamp from '../components/Stamp'
+import Sticker from '../components/Sticker'
+import { monthThemeFor } from '../themes'
+import type { SeanceLog } from '../seanceReward'
 import { shownStamp } from '../stamps'
 import Chevron from '../components/Chevron'
 import CorrectionView from '../components/CorrectionView'
@@ -10,7 +13,7 @@ import MemoryCard from '../components/MemoryCard'
 import { DecorBoard } from '../components/Decor'
 import { ENTRY_UPDATED, isRunning, runCorrection } from '../corrector'
 import { activeLibrary } from '../anki'
-import { deleteEntry, listEntries, loadAnki, todayId } from '../db'
+import { deleteEntry, listEntries, loadAnki, loadEntryRewards, todayId } from '../db'
 import { countChars, formatDateJa } from '../format'
 import { Jp, plainText } from '../furigana'
 import { GRAMMAR } from '../prompts/data'
@@ -59,6 +62,8 @@ interface Props {
 
 export default function HistoryPage({ settings, onOpenDay }: Props) {
   const [entries, setEntries] = useState<Entry[] | null>(null)
+  // L'autocollant gagné par chaque entrée (S7.10), montré dans la liste (S14.6).
+  const [rewards, setRewards] = useState<SeanceLog>({})
   const [openId, setOpenId] = useState<string | null>(null)
   const [library, setLibrary] = useState<AnkiLibrary | null>(null)
   const [, bump] = useState(0)
@@ -85,9 +90,15 @@ export default function HistoryPage({ settings, onOpenDay }: Props) {
   useEffect(() => {
     const load = () =>
       void listEntries().then((all) => setEntries(all.filter((e) => e.text.trim() !== '' || e.photos?.length || e.stickers?.length)))
+    const loadRewards = () => void loadEntryRewards().then(setRewards).catch(() => setRewards({}))
     load()
+    loadRewards()
     window.addEventListener(ENTRY_UPDATED, load)
-    return () => window.removeEventListener(ENTRY_UPDATED, load)
+    window.addEventListener(ENTRY_UPDATED, loadRewards)
+    return () => {
+      window.removeEventListener(ENTRY_UPDATED, load)
+      window.removeEventListener(ENTRY_UPDATED, loadRewards)
+    }
   }, [])
 
   async function remove(id: string) {
@@ -361,12 +372,13 @@ export default function HistoryPage({ settings, onOpenDay }: Props) {
             </div>
           )}
           {readEntry && (
-            <article ref={readRef} data-entry-id={readEntry.id} className="hist-read entry" aria-label="Entrée à relire">
+            <article ref={readRef} data-entry-id={readEntry.id} data-month-season={monthThemeFor(readEntry.id.slice(0, 7), settings, today)} className="hist-read entry" aria-label="Entrée à relire">
               <div className="hist-read-head">
                 <span lang="ja" className="ep ep-open">
                   {formatDateJa(readEntry.id, readEntry.id.slice(0, 4) !== String(new Date().getFullYear()))}
                 </span>
                 <span className="em">
+                  {rewards[readEntry.id] && <Sticker id={rewards[readEntry.id]} size={26} />}
                   {readEntry.correction ? (
                     <span className="seal" lang="ja" role="img" aria-label="Corrigée">
                       添
@@ -416,7 +428,7 @@ export default function HistoryPage({ settings, onOpenDay }: Props) {
       {months.map((month, mi) => {
         const monthOpen = monthChoice[month.id] ?? mi === 0
         return (
-          <div key={month.id} className="month-group">
+          <div key={month.id} className="month-group" data-month-season={monthThemeFor(month.id, settings, today)}>
             <h2 className="month-head">
               <button
                 type="button"
@@ -457,6 +469,7 @@ export default function HistoryPage({ settings, onOpenDay }: Props) {
                   {open ? formatDateJa(entry.id, entry.id.slice(0, 4) !== thisYear) : entry.text}
                 </span>
                 <span className="em">
+                  {rewards[entry.id] && <Sticker id={rewards[entry.id]} size={26} />}
                   {entry.correction ? (
                     <span className="seal" lang="ja" role="img" aria-label="Corrigée">
                       添

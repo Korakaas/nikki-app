@@ -426,10 +426,211 @@ const BANK_2027_01: Partial<Record<FormatId, Situation[]>> = {
   ],
 }
 
+/** Banque de février 2027 (S5.8). */
+const BANK_2027_02: Partial<Record<FormatId, Situation[]>> = {
+  lettre: [
+    {
+      id: 'L13',
+      ja: '〇〇さんへ\nこんにちは。{昨日|きのう}は{節分|せつぶん}でしたね。{私|わたし}の{家|いえ}では、{豆|まめ}まきをしてから、{恵方巻|えほうま}きを{食|た}べました。{子供|こども}のころは{鬼|おに}の{役|やく}が{嫌|いや}でしたが、{今|いま}は{楽|たの}しいです。〇〇さんは、{何|なに}かしましたか。\n{田中|たなか}より',
+      aide: 'Une amie raconte son Setsubun et te demande ce que tu as fait.',
+      words: [w('{豆|まめ}まき', 'lancer de haricots'), w('{鬼|おに}', 'ogre'), w('{恵方巻|えほうま}き', 'rouleau de sushi de Setsubun')],
+      todo: 'Raconte ce que tu as fait ce jour-là (ou une fête de chez toi qui lui ressemble) et pose-lui une question.',
+    },
+    {
+      id: 'L14',
+      ja: '〇〇さんへ\nお{元気|げんき}ですか。バレンタインデーに、{友達|ともだち}にチョコレートを{作|つく}ろうと{思|おも}っています。でも、お{菓子|かし}を{作|つく}るのは{初|はじ}めてで、うまくできるか{心配|しんぱい}です。{簡単|かんたん}なレシピを{知|し}っていたら、{教|おし}えてください。\n{山田|やまだ}より',
+      aide: 'Un ami veut faire des chocolats pour la première fois.',
+      words: [w('{初|はじ}めて', 'première fois'), w('{溶|と}かす', 'faire fondre'), w('{心配|しんぱい}', 'inquiétude')],
+      todo: 'Donne-lui une idée simple et propose de l’aider.',
+    },
+    {
+      id: 'L15',
+      ja: '〇〇さんへ\n{先週|せんしゅう}から{風邪|かぜ}をひいてしまって、ずっと{家|いえ}で{寝|ね}ていました。やっと{熱|ねつ}が{下|さ}がったので、{今日|きょう}は{少|すこ}し{散歩|さんぽ}しました。〇〇さんは、{風邪|かぜ}をひいていませんか。{寒|さむ}いので、{気|き}をつけてください。\n{小林|こばやし}より',
+      aide: 'Une amie se remet d’un rhume et prend de tes nouvelles.',
+      words: [w('{熱|ねつ}が{下|さ}がる', 'la fièvre baisse'), w('{気|き}をつける', 'faire attention'), w('{治|なお}る', 'guérir')],
+      todo: 'Souhaite-lui un bon rétablissement, dis comment tu vas et ce que tu fais pour rester en forme.',
+    },
+    {
+      id: 'L16',
+      ja: '〇〇さんへ\nこんにちは。{来週|らいしゅう}の{日曜日|にちようび}に、{近|ちか}くの{公園|こうえん}へ{梅|うめ}を{見|み}に{行|い}きませんか。まだ{寒|さむ}いですが、もう{花|はな}が{咲|さ}き{始|はじ}めているそうです。お{弁当|べんとう}を{持|も}って{行|い}って、ゆっくり{散歩|さんぽ}したいと{思|おも}います。{都合|つごう}はどうですか。\n{木村|きむら}より',
+      aide: 'Un ami t’invite à voir les pruniers en fleurs dimanche prochain.',
+      words: [w('{咲|さ}く', 'fleurir'), w('{都合|つごう}', 'disponibilité'), w('{見頃|みごろ}', 'meilleur moment pour admirer')],
+      todo: 'Réponds si tu es libre, propose quoi apporter et dis ce que tu aimes dans cette saison.',
+    },
+    {
+      id: 'L17',
+      ja: '〇〇さんへ\nお{久|ひさ}しぶりです。{三月|さんがつ}に、{友達|ともだち}と{京都|きょうと}へ{旅行|りょこう}に{行|い}く{予定|よてい}です。〇〇さんは、{京都|きょうと}に{行|い}ったことがありますか。おすすめの{場所|ばしょ}や、おいしいお{店|みせ}があったら{教|おし}えてください。\n{渡辺|わたなべ}より',
+      aide: 'Une amie prépare un voyage à Kyoto en mars et te demande conseil.',
+      words: [w('{予定|よてい}', 'prévu'), w('おすすめ', 'conseil'), w('{名物|めいぶつ}', 'spécialité locale')],
+      todo: 'Dis si tu connais Kyoto et recommande un lieu ou un plat (ou une autre ville).',
+    },
+    {
+      id: 'L18',
+      ja: '〇〇さんへ\n{来月|らいげつ}、{私|わたし}の{誕生日|たんじょうび}なので、うちで{小|ちい}さいパーティーをします。{料理|りょうり}は{私|わたし}が{作|つく}りますが、{飲|の}み{物|もの}を{持|も}って{来|き}てもらえませんか。〇〇さんの{好|す}きな{物|もの}があれば、{教|おし}えてください。\n{松本|まつもと}より',
+      aide: 'Une amie t’invite à son anniversaire et te demande d’apporter des boissons.',
+      words: [w('{飲|の}み{物|もの}', 'boisson'), w('{参加|さんか}', 'participer'), w('{準備|じゅんび}', 'préparatifs')],
+      todo: 'Accepte ou refuse poliment, propose quoi apporter, demande l’heure.',
+    },
+  ],
+  avis: [
+    {
+      id: 'A13',
+      ja: '{最近|さいきん}{食|た}べたチョコレートやお{菓子|かし}で、おいしかったものは{何|なん}ですか。',
+      aide: 'Parle d’un chocolat ou d’une sucrerie que tu as aimé récemment.',
+      words: [w('{甘|あま}さ', 'douceur'), w('{苦|にが}い', 'amer'), w('{濃|こ}い', 'intense')],
+    },
+    {
+      id: 'A14',
+      ja: 'バレンタインデーのような、{贈|おく}り{物|もの}をする{日|ひ}をどう{思|おも}いますか。',
+      aide: 'Que penses-tu des jours où l’on offre des cadeaux ?',
+      words: [w('{習慣|しゅうかん}', 'coutume'), w('{贈|おく}る', 'offrir'), w('{感謝|かんしゃ}', 'gratitude')],
+    },
+    {
+      id: 'A15',
+      ja: '{最近|さいきん}、{新|あたら}しく{始|はじ}めたことで、{続|つづ}けられそうなことはありますか。',
+      aide: 'As-tu commencé quelque chose de nouveau que tu pourrais garder ?',
+      words: [w('{続|つづ}ける', 'continuer'), w('{慣|な}れる', 's’habituer'), w('{少|すこ}しずつ', 'petit à petit')],
+    },
+    {
+      id: 'A16',
+      ja: '{日本|にほん}の{食|た}べ{物|もの}で、もう{一度|いちど}{食|た}べたいものは{何|なん}ですか。',
+      aide: 'Quel plat japonais aimerais-tu manger encore une fois ?',
+      words: [w('{味|あじ}', 'goût'), w('{懐|なつ}かしい', 'qui rappelle de bons souvenirs'), w('{食感|しょっかん}', 'texture')],
+    },
+    {
+      id: 'A17',
+      ja: '{春|はる}が{近|ちか}づくと、{何|なに}をしたくなりますか。',
+      aide: 'Qu’as-tu envie de faire quand le printemps approche ?',
+      words: [w('{暖|あたた}かい', 'doux'), w('{掃除|そうじ}', 'ménage'), w('{芽|め}', 'bourgeon')],
+    },
+    {
+      id: 'A18',
+      ja: 'あなたの{町|まち}で、{人気|にんき}があるお{店|みせ}やカフェを{紹介|しょうかい}してください。',
+      aide: 'Présente un commerce ou un café populaire de ta ville.',
+      words: [w('{人気|にんき}', 'populaire'), w('{行列|ぎょうれつ}', 'file d’attente'), w('{常連|じょうれん}', 'habitué')],
+    },
+  ],
+  dialogue: [
+    {
+      id: 'D13',
+      ja: '{場面|ばめん}：{会社|かいしゃ}の{休憩室|きゅうけいしつ}。バレンタインデーの{前|まえ}の{日|ひ}です。\n{同僚|どうりょう}「{明日|あした}、みんなでチョコレートを{交換|こうかん}しませんか。」\nあなた「…」',
+      aide: 'Un collègue propose d’échanger des chocolats demain.',
+      words: [w('{交換|こうかん}', 'échanger'), w('{予算|よさん}', 'budget'), w('{義理|ぎり}チョコ', 'chocolat de politesse')],
+    },
+    {
+      id: 'D14',
+      ja: '{場面|ばめん}：{駅|えき}。{雪|ゆき}で{電車|でんしゃ}が{遅|おく}れています。\n{駅員|えきいん}「{申|もう}し{訳|わけ}ありません。{電車|でんしゃ}が{三十分|さんじゅっぷん}ほど{遅|おく}れています。」\nあなた「…」',
+      aide: 'À la gare, le train a une demi-heure de retard à cause de la neige.',
+      words: [w('{遅|おく}れる', 'être en retard'), w('{振|ふ}り{替|か}え', 'transport de remplacement'), w('{間|ま}に{合|あ}う', 'arriver à temps')],
+    },
+    {
+      id: 'D15',
+      ja: '{場面|ばめん}：スーパー。{節分|せつぶん}の{前|まえ}の{日|ひ}です。\n{店員|てんいん}「{恵方巻|えほうま}き、いかがですか。{今日|きょう}は{特別|とくべつ}な{値段|ねだん}ですよ。」\nあなた「…」',
+      aide: 'Au supermarché, une vendeuse te propose un rouleau de sushi de Setsubun.',
+      words: [w('{特別|とくべつ}', 'spécial'), w('{丸|まる}ごと', 'en entier'), w('{食|た}べ{方|かた}', 'façon de manger')],
+    },
+    {
+      id: 'D16',
+      ja: '{場面|ばめん}：{友達|ともだち}の{家|いえ}の{前|まえ}。{友達|ともだち}が{風邪|かぜ}をひいています。\n{友達|ともだち}「ごめん、{昨日|きのう}から{熱|ねつ}があって、{今日|きょう}は{出|で}かけられないんだ。」\nあなた「…」',
+      aide: 'Ton ami est malade et annule votre sortie (ton décontracté).',
+      words: [w('{看病|かんびょう}', 'soigner quelqu’un'), w('{延期|えんき}', 'reporter'), w('{無理|むり}しないで', 'ne te force pas')],
+    },
+    {
+      id: 'D17',
+      ja: '{場面|ばめん}：{美容院|びよういん}。\n{美容師|びようし}「{今日|きょう}はどうしますか。」\nあなた「…」',
+      aide: 'Chez le coiffeur, on te demande ce que tu veux faire.',
+      words: [w('{前髪|まえがみ}', 'frange'), w('{短|みじか}め', 'plutôt court'), w('{揃|そろ}える', 'égaliser')],
+    },
+    {
+      id: 'D18',
+      ja: '{場面|ばめん}：{図書館|としょかん}。\n{係|かかり}の{人|ひと}「{貸|か}し{出|だ}しカードはお{持|も}ちですか。」\nあなた「…」',
+      aide: 'À la bibliothèque, on te demande si tu as une carte.',
+      words: [w('{貸|か}し{出|だ}し', 'prêt'), w('{返却|へんきゃく}', 'retour'), w('{期限|きげん}', 'date limite')],
+    },
+  ],
+  description: [
+    {
+      id: 'E13',
+      ja: '{節分|せつぶん}の{豆|まめ}まきのやり{方|かた}を、{知|し}らない{人|ひと}に{説明|せつめい}してください。',
+      aide: 'Explique comment on fait le lancer de haricots à quelqu’un qui ne connaît pas.',
+      words: [w('{投|な}げる', 'lancer'), w('{追|お}い{払|はら}う', 'chasser'), w('{福|ふく}', 'bonheur')],
+    },
+    {
+      id: 'E14',
+      ja: '{好|す}きな{人|ひと}にあげたい{贈|おく}り{物|もの}を、どんな{物|もの}か{説明|せつめい}してください。',
+      aide: 'Décris le cadeau que tu aimerais offrir à quelqu’un que tu aimes.',
+      words: [w('{包|つつ}む', 'emballer'), w('{箱|はこ}', 'boîte'), w('リボン', 'ruban')],
+    },
+    {
+      id: 'E15',
+      ja: '{駅|えき}から{家|いえ}までの{道|みち}を、{説明|せつめい}してください。',
+      aide: 'Explique le chemin de la gare jusqu’à chez toi.',
+      words: [w('{曲|ま}がる', 'tourner'), w('まっすぐ', 'tout droit'), w('{角|かど}', 'coin de rue')],
+    },
+    {
+      id: 'E16',
+      ja: '{梅|うめ}の{花|はな}や、{春|はる}が{近|ちか}づく{様子|ようす}を{説明|せつめい}してください。',
+      aide: 'Décris les pruniers en fleurs ou les signes que le printemps approche.',
+      words: [w('{蕾|つぼみ}', 'bourgeon'), w('{香|かお}り', 'parfum'), w('{日|ひ}が{長|なが}くなる', 'les jours rallongent')],
+    },
+    {
+      id: 'E17',
+      ja: 'いつも{使|つか}っているかばんの{中身|なかみ}を{説明|せつめい}してください。',
+      aide: 'Décris ce qu’il y a dans le sac que tu emportes tous les jours (pense à 〜ている).',
+      words: [w('{財布|さいふ}', 'portefeuille'), w('{鍵|かぎ}', 'clé'), w('{入|はい}っている', 'se trouver dedans')],
+    },
+    {
+      id: 'E18',
+      ja: '{今年|ことし}の{冬|ふゆ}で、{一番|いちばん}{寒|さむ}かった{日|ひ}のことを{説明|せつめい}してください。',
+      aide: 'Raconte le jour le plus froid de cet hiver.',
+      words: [w('{凍|こお}る', 'geler'), w('{震|ふる}える', 'trembler'), w('{厚着|あつぎ}', 'porter beaucoup de couches')],
+    },
+  ],
+  opinion: [
+    {
+      id: 'O13',
+      ja: '「バレンタインデーは、{男|おとこ}の{人|ひと}も{女|おんな}の{人|ひと}も{贈|おく}り{物|もの}をしたほうがいい。」',
+      aide: 'À la Saint-Valentin, tout le monde devrait offrir un cadeau.',
+      words: [w('{負担|ふたん}', 'charge'), w('{平等|びょうどう}', 'égalité'), w('{伝統|でんとう}', 'tradition')],
+    },
+    {
+      id: 'O14',
+      ja: '「{大|おお}きな{町|まち}より、{小|ちい}さな{町|まち}のほうが{住|す}みやすい。」',
+      aide: 'Une petite ville est plus agréable à vivre qu’une grande.',
+      words: [w('{便利|べんり}', 'pratique'), w('{人間関係|にんげんかんけい}', 'relations entre personnes'), w('{自然|しぜん}', 'nature')],
+    },
+    {
+      id: 'O15',
+      ja: '「{雪|ゆき}が{降|ふ}る{日|ひ}は、{会社|かいしゃ}や{学校|がっこう}を{休|やす}んでもいい。」',
+      aide: 'Les jours de neige, on peut ne pas aller travailler ou à l’école.',
+      words: [w('{危険|きけん}', 'danger'), w('{交通|こうつう}', 'transports'), w('{責任|せきにん}', 'responsabilité')],
+    },
+    {
+      id: 'O16',
+      ja: '「{手作|てづく}りの{贈|おく}り{物|もの}は、{買|か}った{物|もの}より{気持|きも}ちが{伝|つた}わる。」',
+      aide: 'Un cadeau fait main exprime mieux les sentiments qu’un cadeau acheté.',
+      words: [w('{心|こころ}がこもる', 'être fait avec cœur'), w('{伝|つた}わる', 'se transmettre'), w('{手作|てづく}り', 'fait main')],
+    },
+    {
+      id: 'O17',
+      ja: '「{伝統的|でんとうてき}な{行事|ぎょうじ}は、これからも{続|つづ}けるべきだ。」',
+      aide: 'Il faut continuer à célébrer les fêtes traditionnelles.',
+      words: [w('{若者|わかもの}', 'jeunes'), w('{意味|いみ}', 'sens'), w('{受|う}け{継|つ}ぐ', 'transmettre')],
+    },
+    {
+      id: 'O18',
+      ja: '「スマートフォンは、{一日|いちにち}に{使|つか}う{時間|じかん}を{決|き}めたほうがいい。」',
+      aide: 'Il vaut mieux fixer une durée d’utilisation du téléphone chaque jour.',
+      words: [w('{依存|いぞん}', 'dépendance'), w('{画面|がめん}', 'écran'), w('{自由時間|じゆうじかん}', 'temps libre')],
+    },
+  ],
+}
+
 /** Les banques, dans l'ordre : chaque mois, une nouvelle est ajoutée à la suite (les textes ne bougent jamais de place). */
 const BANKS = [
   { from: '2026-12', texts: BANK_2026_12 },
   { from: '2027-01', texts: BANK_2027_01 },
+  { from: '2027-02', texts: BANK_2027_02 },
 ]
 
 /** Les textes d'un format déjà parus le jour `day` : une banque ne sort pas avant son mois (S5.7). */

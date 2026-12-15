@@ -1,5 +1,14 @@
 # Journal des changements
 
+## Lot « thèmes et récompenses » : février et Mon cap (2026-12-15)
+
+- S14.7 : thème de février « Setsubun 節分 » (papier rosé, encre brun prune, branche de prunier, oni et masu). Il arrive seul le 1er février et reste jusqu'au prochain thème.
+- S7.14 : 24 nouveaux autocollants en février (haricots, masque d'oni, ehomaki, prunier, rossignol, kamakura…). Ceux de décembre et de janvier déjà gagnés restent.
+- S5.8 : 30 nouvelles mises en situation, visibles à partir du 1er février ; les textes de janvier pas encore utilisés passent d'abord.
+- S14.6 : l'Historique prend la couleur du mois de chaque entrée (papier et encre), et montre l'autocollant gagné ce jour-là à côté de l'entrée, dans la liste et à la relecture. Si une palette a été choisie à la main, rien ne change.
+- S7.5 : « Mon cap », tout en haut de Stats → Progrès. Facultatif : écrire N jours, faire N séances d'exercices ou corriger N entrées (1 à 7) dans la semaine, du lundi au dimanche. Rien ne casse : le lundi, la semaine repart à zéro sans trace de la précédente ; « Retirer ce cap » à tout moment.
+- Données : la sauvegarde gagne un champ facultatif `cap` (type et nombre). Les anciennes sauvegardes s'importent sans rien changer ; à l'import, un cap déjà choisi sur le téléphone est gardé. Coût API : 0 €.
+
 ## L'autocollant dans le suivi d'écriture (2026-12-14)
 
 - S7.13 : en haut d'Écrire, un jour écrit montre l'autocollant gagné à la place du rond, comme pour les séances d'exercices. Sans autocollant, le rond plein reste.

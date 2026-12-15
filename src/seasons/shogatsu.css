@@ -1,6 +1,7 @@
 /* S14.5 : janvier, « Shōgatsu 正月 » : papier blanc cassé, encre vert pin ; prunier, premier soleil et pin en tête de page.
    --green est « l'encre de la date » : ici elle est vert pin. Le rouge de correction ne change pas. */
-:root[data-season='shogatsu'] {
+:root[data-season='shogatsu'],
+[data-month-season='shogatsu'] {
   --paper: #f5f3ec;
   --rule: #d9ddcd;
   --rule-soft: #e4e6da;
@@ -21,7 +22,8 @@
 
 /* Version sombre : la même règle deux fois (téléphone en sombre, ou sombre choisi dans les réglages). */
 @media (prefers-color-scheme: dark) {
-  :root[data-season='shogatsu']:not([data-theme='light']) {
+  :root[data-season='shogatsu']:not([data-theme='light']),
+  :root:not([data-theme='light']) [data-month-season='shogatsu'] {
     --paper: #1e231f;
     --rule: #3b463d;
     --rule-soft: #313a33;
@@ -40,7 +42,8 @@
     --s-fill: #3a403a;
   }
 }
-:root[data-season='shogatsu'][data-theme='dark'] {
+:root[data-season='shogatsu'][data-theme='dark'],
+:root[data-theme='dark'] [data-month-season='shogatsu'] {
   --paper: #1e231f;
   --rule: #3b463d;
   --rule-soft: #313a33;
